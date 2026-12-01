@@ -1,240 +1,149 @@
-# Terrace redesign plan: UI/UX, audio and immersion
+# Terrace: Floodlights, redesign plan
 
-Status: **proposal for discussion** (2026-12-01). Nothing here is implemented yet.
+Status: **approved** (2026-12-01), revision 2. Phase R1 in progress. Mockup:
+[Floodlights mockup](https://claude.ai/artifact/Fw7dPmbeJJcH9hRAdrstjT) (private link).
 
-**Decisions so far (Arpit, 2026-12-01):**
+## Decisions
 
-- Visual mockup of Floodlights (Home and Matchday) first, before R1.
-- Assets: generated crests and avatars for everyone, plus an optional private `data-local/assets/` folder for real crests and photos (never committed).
-- Comments: file headers, a what/why comment on every function and component, comments on non-obvious lines, plus docs/GUIDE.md.
-- Gameplay addition: **half-time team talk** with a small morale effect (harness re-checked). Rivalry effects: not now.
+| Topic              | Decision                                                                                                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Look               | **Floodlights**: a floodlit Saturday evening seen through modern broadcast graphics. Warm dark blue-charcoal, chalk text, turf green, floodlight yellow, club-colour accents |
+| Football world     | Real Premier League clubs and players **locally**; the public repo ships the fictional league and works fully without private files                                          |
+| Imagery            | Real crests, player photos and stadium photos come from a **private, gitignored asset folder**; generated crests and avatars are always the fallback                         |
+| Retro              | Only the **vidiprinter** stays as the signature retro element (plus optional page-number shortcuts for keyboard users)                                                       |
+| Audio              | A first-class feature: a licensed playlist, a player, persistent playback, a natural hand-over from menu music to the stadium                                                |
+| Gameplay additions | **Half-time team talk** with a real (small) morale effect                                                                                                                    |
+| Comments           | A simple comment on **every meaningful line** of handwritten code, plus file headers and docs/GUIDE.md                                                                       |
+| Dependencies       | Barlow and Barlow Condensed fonts, `lucide-react` icons. No animation, audio, UI or chart libraries                                                                          |
 
-## 1. Assessment of the current game
+## 1. Football world and authenticity
 
-**What's solid and stays:**
+### What works where
 
-- The **engine** (`src/engine`, ~8.5k lines) is pure TypeScript with no UI dependencies. It's calibrated, tested and has versioned saves. The redesign doesn't touch gameplay maths.
-- The **command pattern** (UI → `engine/game/commands.ts` → new state) and the **store** (`ui/store/store.ts`) are small and clean. The new UI reuses both unchanged.
-- **Screens already show the right data**: squad, roles, morale reasons, finances, events. The problem is presentation, not content.
+|                             | Public repo (GitHub)                | Your machine (local)                                                                       |
+| --------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------ |
+| Clubs and players           | Fictional league                    | Real 2025/26 pack (`npm run pack:real`)                                                    |
+| Club colours, stadium names | Generated                           | Real facts from the import (colours as a small fact table, stadium names from the dataset) |
+| Crests                      | Generated SVG crests                | Your files in `private-assets/crests/`, falling back to generated                          |
+| Player photos               | Generated avatars                   | Your files in `private-assets/players/`, falling back to avatars                           |
+| Stadium photos              | Generated floodlit stadium art      | Your files in `private-assets/stadiums/`                                                   |
+| Attributes                  | Game ratings from the ratings model | Same model, using real facts (market value, minutes, goals, age, height)                   |
 
-**What's wrong with the UI (~4.1k lines):**
-
-| Problem                                                                   | Why it hurts                                                              |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Teletext styling everywhere (black, neon, monospace, character grid)      | Feels like a terminal; tiring for long sessions; nothing feels "football" |
-| One column of text per page, no hierarchy                                 | Important things (next match, decisions, board mood) don't stand out      |
-| Navigation by page numbers and F-keys                                     | Fun but undiscoverable; no persistent menu                                |
-| No imagery: no crests, faces, pitch or kit colours                        | Clubs and players are just names                                          |
-| Matchday is a text log                                                    | The most exciting moment of the game is the least visual                  |
-| Silence                                                                   | No atmosphere at all                                                      |
-| Information is computed but hidden (form, rivalries, streaks, milestones) | The world feels static                                                    |
-
-**Architecture changes needed:** small. Add a UI component library, an audio module, an asset layer and a news generator. Plus one save migration (club colours, honours, news), described in section 7.
-
-## 2. Visual direction: "Floodlights"
-
-A Saturday-evening match under floodlights, seen through modern broadcast graphics. Dark but warm, never pure black. The pitch is always present as a motif. Each club's colours tint the interface.
-
-### Palette (tokens)
-
-| Token                 | Hex       | Use                                                      |
-| --------------------- | --------- | -------------------------------------------------------- |
-| `--night`             | `#0F1820` | App background (deep blue-charcoal, not black)           |
-| `--stand`             | `#16232E` | Cards, sidebar                                           |
-| `--terrace`           | `#1E2F3D` | Raised surfaces, hover                                   |
-| `--chalk`             | `#EEF2EE` | Main text                                                |
-| `--mist`              | `#93A4B3` | Secondary text                                           |
-| `--turf`              | `#2FB36B` | Positive, wins, pitch                                    |
-| `--floodlight`        | `#F4C04E` | Highlight, decisions needed, Continue button             |
-| `--card-red`          | `#E5484D` | Losses, red cards, injuries                              |
-| `--club` / `--club-2` | per club  | Accent: header band, active nav item, your row in tables |
-
-All text pairs meet WCAG AA. Club colours are used for **accents only**: bands, borders, badges. Text always sits on a token surface, so a yellow club or a white club never breaks contrast.
-
-### Typography
-
-- **Barlow Condensed** (SIL OFL): scoreboards, headings, numbers. It has the broadcast-graphics feel of condensed sports type, with tabular figures for tables and clocks.
-- **Barlow** (SIL OFL): body text. Same family, different width, so it's clearly distinct but harmonious.
-- **Bedstead** (current teletext font) survives only in the **vidiprinter** results ticker (section 4).
-
-### Layout
+### The private asset folder
 
 ```
-┌────────────┬────────────────────────────────────────────────────────────┐
-│ [crest]    │ Week 14 · Sat 22 Nov   NEXT: (H) v Brighton  Board ▮▮▮▯ 62%  [ Continue ▸ ] │
-│ Westcote   ├────────────────────────────────────────────────────────────┤
-│            │                                                            │
-│ ⌂ Home     │   page content: cards on a 12-column grid,                 │
-│ ✉ Inbox 3  │   max width 1440px, responsive down to tablet              │
-│ 👥 Squad    │                                                            │
-│ ▦ Tactics  │                                                            │
-│ ⚡ Training │                                                            │
-│ 📅 Matches  │                                                            │
-│ 🏆 League   │                                                            │
-│ £ Club     │                                                            │
-│ ★ You      │                                                            │
-│ ⚙ Settings │                                                            │
-│ ─────────  │                                                            │
-│ ♪ Now playing  ⏮ ⏯ ⏭  │                                              │
-└────────────┴────────────────────────────────────────────────────────────┘
+private-assets/            ← gitignored, never published
+  crests/arsenal.png       ← named by club (slug of the name) or club id
+  players/bukayo-saka.jpg  ← named by player (slug of the name) or player id (tm-433177)
+  stadiums/arsenal.jpg
+  manifest.json            ← generated by `npm run assets:manifest`
 ```
 
-- **Sidebar**: icons and labels, with the active item marked by the club colour. It collapses to icons on narrow screens.
-- **Top bar**: date and week, a next-match chip, a board-confidence meter, and **one Continue button** that is always in the same place (floodlight yellow).
-- **Motion**: 150–250 ms page fades and slides, card hover lift, button press feedback, skeleton loaders. Everything respects `prefers-reduced-motion`.
+- `npm run assets:manifest` scans the folder and writes `manifest.json`, which maps each club and player to its file.
+- The **dev server and preview server** serve the folder at `/private/…`. It is **never copied into a production build**, so the files can't leak even if the game is deployed later.
+- On start the game fetches `/private/manifest.json`. If it isn't there, as on GitHub, every image falls back to generated art. No errors, no broken images.
+- **You supply the files.** I won't download copyrighted crests or photos. An optional later tool could fetch freely licensed photos (for example CC BY-SA images on Wikimedia Commons) with their attribution recorded.
 
-### Retro elements we keep (where they add personality)
+### "Realistic attributes"
 
-1. **Vidiprinter**: the classic teleprinter that types out other results on matchday, in Bedstead.
-2. **Page numbers become a command palette**: press `/` or `Ctrl+K` and type "300" or "tactics". Power users keep their shortcuts; nobody is forced to use them.
-3. **Matchday programme** styling for match previews (section 4).
+Proprietary ratings (EA, Football Manager) can't be used. The existing model already derives ratings from real facts. An optional enhancement would add more facts the dataset contains, such as international caps and peak market value, to separate similar players better.
 
-## 3. Screen-by-screen plan
+## 2. Essential redesign features
 
-| Screen               | Redesign                                                                                                                                                                                                              |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Title**            | Floodlit stadium hero, Continue/New career/Load as large cards, save slots shown with crest, club and week                                                                                                            |
-| **New career**       | Stepper with progress; questions as selectable cards with icons; profile as a radar of 10 attributes; the sealed envelope as a short animated reveal; club choice as crest cards (tier, expectation, budget, stadium) |
-| **Home (dashboard)** | Next-match card (both crests, venue, form dots, kick-off button); to-do card (training, decisions, team issues); news feed; mini table; squad morale and injuries card; board card                                    |
-| **Inbox**            | Two panes: list on the left with type icons and unread dots; message on the right; decisions as choice cards with trade-off hints                                                                                     |
-| **Squad**            | Table with avatar, position badge, rating chip, condition bar, morale icon, status, form sparkline; filter chips (position, available, injured)                                                                       |
-| **Player**           | Profile header (avatar in club colours, number, position, age, value); attributes in three columns with coloured bars; role-suitability list; morale timeline; season stats cards; talk and training actions          |
-| **Tactics**          | Large pitch with draggable player tokens (with keyboard fallback); role picker drawer; bench strip; formation and playstyle selectors; fit and familiarity meters                                                     |
-| **Training**         | Focus as six illustrated cards; intensity slider; individual plans list; last report with green/red deltas                                                                                                            |
-| **Matches**          | Fixture cards (both crests, score, scorers), week selector, your season strip of W/D/L chips                                                                                                                          |
-| **League**           | Table with crests, form chips, movement arrows, relegation/top-four zones shaded; stats leaders as cards                                                                                                              |
-| **Club**             | Finance cards (balance, wage gauge vs 70% line, three-season result), income/cost bar chart, ledger; board card with requests                                                                                         |
-| **You**              | Manager card, potential hint as a blurred scouting report, skill tree as a visual node graph, trophy cabinet, milestones                                                                                              |
-| **Matchday**         | See section 4                                                                                                                                                                                                         |
-| **Settings (new)**   | Audio, display (reduced motion, text size), data packs                                                                                                                                                                |
-| **Season review**    | Celebration screen: final position, trophy or relegation-survival moment, awards cards, improvers                                                                                                                     |
+These form the definition of done for the redesign.
 
-## 4. Matchday experience
+**Visual system**
 
-**Pre-match: programme page.** A preview "programme" with form, head-to-head, key players for both sides, the board's expectation, a rivalry badge for derbies, and predicted line-ups. Two buttons: **Kick off** and **Quick result**.
+- Design tokens (palette, type scale, spacing, radius, elevation, motion durations); Barlow and Barlow Condensed bundled locally.
+- An app shell with a sidebar, top bar (date, next match, board meter, Continue) and the vidiprinter footer.
+- A component library: Button (press animation), Card, Pill, Meter and StatBar (animated fill), Crest, Avatar, FormDots, FixtureCard, PlayerCard, Modal, Tabs, Toast, Skeleton.
+- Club accent colours with automatic contrast handling, so a white or black club still reads.
+- Page transitions (fade and slide, 200 ms), hover and press feedback, animated bars. Everything respects reduced motion.
 
-**Live:**
+**Screens**: every existing screen rebuilt with the components: Title, New career (with a club selection experience), Home, Inbox, Squad, Player, Tactics, Training, Matches, League, Club, You, Settings, Season review.
 
-- **Scoreboard**: crests, score, a ticking clock with an added-time badge, scorers under each side.
-- **2D pitch**: what we _can_ show honestly from the simulation:
-  - a **ball-zone marker** that moves between your half and theirs and between left, centre and right lanes (the engine already decides possession and lane every minute);
-  - **chance markers**: a dot for each shot, placed by lane and chance type and sized by xG, coloured by outcome (goal, saved, wide);
-  - a **momentum strip** along the bottom (possession share over the last ~5 minutes);
-  - both **formations** shown as tokens in their slots.
+**Audio**: a playlist with previous/next, play/pause, shuffle, repeat, track and artist names, crossfades, persistent playback, independent volumes (master, music, interface, ambience, match), saved preferences, autoplay handling, a menu → stadium hand-over on matchday, subtle interface sounds.
 
-  No fake player movement. The engine doesn't simulate positions, so we won't pretend it does.
+**Matchday**: a programme-style preview, the scoreboard with crests and an animated clock, the pitch tracker (formations, ball zone, xG chance dots, momentum strip), commentary with highlighted events, animated stats, the vidiprinter with other scores, whistles, crowd reactions to events (anticipation during dangerous attacks, roar, groan, "ooh"), the animated goal moment, substitution animation, a **half-time team talk** that affects morale, and a post-match report.
 
-- **Commentary** with icons; goals, cards and injuries as highlighted banners.
-- **Live stats** with possession, shots, on target, corners and xG bars.
-- **Latest scores**: other matches are simulated in advance and revealed minute by minute in the vidiprinter, the way you'd follow the rest of the league on a real Saturday.
-- **Goal moment**: the scoreboard pulses in the scorer's club colours, the crowd roars, and a scorer banner appears. It respects reduced motion.
-- **Controls**: play/pause, 3 speeds, substitutions panel, tactics quick-changes. These already exist and will be restyled.
-- **Half-time and full-time summaries**: stats, ratings, a one-line verdict, and a "team talk" moment (cosmetic in M1 unless we want a morale effect; see section 10).
+**Living world (core)**: a news feed built from real game data (results, streaks, upsets, title and relegation races, top scorers), a board welcome message, a post-match report, recent-form indicators.
 
-**Atmosphere**: crowd ambience loop (louder for home matches and close scores), whistles at kick-off, half-time and full-time, an "ooh" on near misses, a roar on goals, a groan when you concede.
+## 3. Optional enhancements (after the essentials, by impact and effort)
 
-## 5. Audio implementation strategy
+| Feature                                                                      | Impact | Effort                              | When                                      |
+| ---------------------------------------------------------------------------- | ------ | ----------------------------------- | ----------------------------------------- |
+| Beautiful opening screen (floodlights switching on, title reveal)            | High   | Low                                 | R1/R2                                     |
+| Career loading screen with tips                                              | Medium | Low                                 | R2                                        |
+| Matchday countdown before kick-off                                           | Medium | Low                                 | R4                                        |
+| Achievement toasts (first win, clean-sheet runs, milestones)                 | High   | Medium                              | R5                                        |
+| Season summary celebration and trophy moment                                 | High   | Medium                              | R5                                        |
+| Manager career history page                                                  | Medium | Low                                 | R5 (fuller in M3)                         |
+| Stadium-specific visual identity (stand colours, capacity, atmosphere level) | Medium | Medium                              | R4                                        |
+| Transfer announcement cards                                                  | Medium | Low (component), needs M2 transfers | M2                                        |
+| Trophy cabinet                                                               | Medium | Low                                 | R5 (fills up from M2's multi-season play) |
+| Rivalry matches (badge, louder crowd)                                        | Medium | Low                                 | Later (game effect deferred)              |
+| Free-photo fetch tool (Wikimedia, with attribution)                          | Medium | Medium                              | Later                                     |
+| More facts in the ratings model                                              | Medium | Medium                              | Later                                     |
 
-**One audio module, used everywhere (`src/ui/audio/`):**
+## 4. Audio plan
+
+**Architecture (`src/ui/audio/`):**
 
 ```
-audioEngine.ts   one Web Audio context; channels: master → music, ui, ambience, match
-musicPlayer.ts   playlist, shuffle/repeat, previous/next, crossfade (two players, 2 s fade)
-sfx.ts           named sounds ("click", "whistle", "goal") → decoded once, played on demand
-settings.ts      volumes and toggles, saved in localStorage
-matchAudio.ts    maps match events (goal, near miss, card, half-time) to sounds
-useAudio.ts      React hook for the settings page and the mini player
+audioEngine.ts  one Web Audio context; channels: master → music, ui, ambience, match (one volume knob each)
+musicPlayer.ts  playlist, shuffle/repeat, previous/next, two <audio> players for crossfades
+sfx.ts          named effects; synthesised UI sounds (no files) and decoded sample files
+ambience.ts     stadium bed loop with an intensity level (calm → anticipation → roar)
+matchAudio.ts   listens to match events and calls sfx/ambience (pages never play sounds themselves)
+settings.ts     volumes and toggles, saved in localStorage
+useAudio.ts     React hook for the settings page and the mini player
 ```
 
-- **Browser autoplay rules:** nothing plays until the first click or keypress. The title screen shows a small "Sound on" hint. After that, music keeps playing across pages because the player lives outside the page components, in the app shell.
-- **Pages never touch audio directly.** Buttons play their click through the shared `Button` component; matchday sounds come from `matchAudio.ts` listening to match events. One place to change, easy to debug.
-- **UI sounds are synthesised** with Web Audio (soft clicks and confirm chimes, a few lines each): no files and no licensing.
-- **Settings:** master, music, interface, ambience and match volumes; mute all; music, effects and atmosphere toggles. Everything persists.
+- **Autoplay:** browsers block sound until the first click or keypress, so the audio context starts on the first interaction. The opening screen invites that click ("Enter the ground").
+- **Persistent playback:** the player lives in the app shell, outside the pages, so changing pages never interrupts it.
+- **Matchday hand-over:** entering the match centre fades the music down over 3 s as the crowd fades in. Full-time does the reverse.
+- **Crowd reactions** come from engine events: a chance builds anticipation; then a goal brings a roar, a miss an "ooh", conceding a groan; cards and whistles get their own effects. Intensity also follows the score and the minute.
 
-## 6. Asset sourcing (licences checked; not legal advice)
+**Sourcing (each file checked individually; recorded in `assets/CREDITS.md`, enforced by a test):**
 
-| Asset                                         | Plan                                                                                                                                                                                           | Why                                                                                                                                                                                                      |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Club crests**                               | **Generated original crests**: SVG shields with each club's colours and a monogram, for every club (fictional and real)                                                                        | Real crests are copyrighted trademarks. Wikimedia Commons [does not accept them](https://commons.wikimedia.org/wiki/Commons:Fair_use), and they can't go in a public repo                                |
-| **Club colours**                              | Fictional: generated. Real: primary and secondary colours as plain facts in the local import                                                                                                   | Colours are facts, not artwork                                                                                                                                                                           |
-| **Player portraits**                          | **Generated avatars**: a stylised silhouette in club kit colours with the shirt number                                                                                                         | Photos of real people carry copyright and personality rights; most players have no free photo                                                                                                            |
-| **Real crests and photos (optional)**         | A **local-only asset pack**: you drop your own files into `data-local/assets/` and the import script bundles them into your private pack. Never committed                                      | Lets you see real crests on your own machine without publishing them                                                                                                                                     |
-| **Stadium images**                            | Fictional clubs: generated SVG stadium illustrations (stands, floodlights). Optional real photos only in the local pack                                                                        | Some stadium photos on Commons are CC BY-SA, but each needs individual checking and attribution                                                                                                          |
-| **Competition branding**                      | No Premier League logo. Real pack: plain text "Premier League"; fictional: our own league name and trophy art                                                                                  | Trademark                                                                                                                                                                                                |
-| **Trophies, icons, pitch**                    | Our own SVGs; icons from Lucide (ISC licence)                                                                                                                                                  | Free to ship                                                                                                                                                                                             |
-| **Music**                                     | 6–10 instrumental tracks from **CC0 sources** (e.g. FreePD, OpenGameArt CC0) and **CC BY** (e.g. [Kevin MacLeod / incompetech](https://incompetech.com/music/royalty-free/faq.html), credited) | Clear redistribution rights. I'd avoid Pixabay: its licence [restricts distributing files on a standalone basis](https://pixabay.com/service/terms/), which a public repo of raw audio files arguably is |
-| **Stadium SFX** (crowd, whistle, roar, groan) | Freesound with the CC0 filter, checking each file's licence; any CC BY ones get credited                                                                                                       | Many Freesound sounds [aren't CC0](https://freesound.org/s/90743), so every file is checked individually                                                                                                 |
+- Music: 8–12 instrumental tracks (relaxed, uplifting, a little nostalgic) from **CC0** sources (FreePD, OpenGameArt CC0) and **CC BY** sources (Kevin MacLeod / incompetech, credited). Not Pixabay (its licence restricts distributing raw files). I'll present a shortlist for you to approve before any audio is committed.
+- Effects: Freesound with the CC0 filter (whistles, crowd beds, roar, groan, applause). Interface sounds are synthesised in code.
+- Encoding: OGG/Opus at about 96 kbps, so the music totals about 20 MB.
 
-Every asset is recorded in **`assets/CREDITS.md`**: file, author, source URL, licence, date checked. A unit test checks that every audio and image file has a credits entry. The game also gets a Credits screen.
+## 5. Matchday detail (all driven by the engine)
 
-Size budget: music encoded as Opus/OGG at about 96 kbps (about 2 MB per track, about 15–20 MB total); SFX under 1 MB.
+| Moment                         | Source in the engine                                  | Presentation                                                     |
+| ------------------------------ | ----------------------------------------------------- | ---------------------------------------------------------------- |
+| Kick-off, half-time, full-time | `kickoff`, `halfTime`, `fullTime` events              | Whistle; HT/FT summary cards                                     |
+| Dangerous attack               | `chance` event (before its outcome line)              | Ball zone moves to the box, crowd anticipation swells            |
+| Goal                           | `chance` with outcome `goal`                          | Scoreboard pulse in club colours, goal banner, roar, scorer card |
+| Near miss                      | `chance` with outcome `post`, or `saved` with high xG | "Ooh", a dot on the chance map                                   |
+| Card                           | `card` event                                          | Card graphic slides in; whistle; crowd jeer for a red            |
+| Substitution                   | `sub` event                                           | Off/on card animation with both avatars                          |
+| Momentum                       | possession per minute                                 | Strip updates every minute                                       |
+| Team talk                      | new engine command at half-time                       | 3 tones × player personality → morale change, shown per player   |
+| Report                         | `finishMatch` outcome                                 | Ratings, man of the match, stats, a template-written summary     |
 
-## 7. File hierarchy changes
+## 6. Learning documentation
 
-```
-src/
-  engine/                 (unchanged, except:)
-    news/                 NEW: headline, preview and report generators from game data (pure, tested)
-    model/types.ts        + club colours, rival, honours, news log (save version 2)
-    save/save.ts          + migration v1 → v2 (fills colours, empty honours and news)
-  ui/
-    app/                  NEW: AppShell (sidebar, top bar, page transition), CommandPalette
-    components/           NEW library: Button, Card, Badge, Crest, Avatar, Meter, StatBar,
-                          FormDots, Pitch, FixtureCard, Modal, Tabs, Toast, Skeleton, Icon
-    audio/                NEW: audioEngine, musicPlayer, sfx, matchAudio, settings, useAudio
-    screens/              existing screens rebuilt one by one on the new components
-    styles/               tokens.css (palette, type, spacing), base.css, per-component CSS
-public/
-  audio/music/*.ogg       licensed tracks
-  audio/sfx/*.ogg         licensed effects
-assets/CREDITS.md         every third-party asset with source and licence
-data-local/assets/        (gitignored) your private crests and photos
-docs/GUIDE.md             NEW: "how Terrace fits together" learning guide
-```
+- **Comments:** every meaningful line gets a short, plain comment (what it does and why). Every file starts with a header saying what it is, why it exists and who uses it.
+- **docs/GUIDE.md** explains how a click becomes a command, how the engine returns new state, how components receive game data, how the audio system works, how assets are found and how animations are done. It also has recipes: add a screen, add a sound, add a news template, add a private asset.
 
-## 8. Technologies and dependencies
+## 7. Phases (each ends tested and committed)
 
-| Add                                                        | Why                                                       | Alternative rejected                         |
-| ---------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------- |
-| `@fontsource/barlow`, `@fontsource/barlow-condensed` (OFL) | Bundled fonts, work offline                               | Google Fonts CDN (network calls)             |
-| `lucide-react` (ISC)                                       | About 40 consistent icons; only the ones used are bundled | Hand-drawing every icon (slow, inconsistent) |
+| Phase                    | Contents                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **R1 Foundations**       | Club identity in the engine (colours, stadium names, save v2 migration); private asset system; tokens and fonts; app shell; component library; generated crests, avatars and stadium art; legacy screens restyled through a compatibility layer so everything works and looks consistent; **Home, Squad, Player and League rebuilt**; opening screen; GUIDE.md started |
+| **R2 Audio**             | Audio engine, mini player, synthesised UI sounds, the licensed soundtrack and SFX (after your shortlist approval), settings page, credits screen                                                                                                                                                                                                                       |
+| **R3 Remaining screens** | Inbox, Tactics (pitch editor), Training, Matches, Club, You, New career and club selection, Season review, loading screen                                                                                                                                                                                                                                              |
+| **R4 Matchday**          | Preview programme, scoreboard, pitch tracker, crowd and whistle audio, goal moment, substitution animation, half-time team talk (engine and harness), post-match report, countdown                                                                                                                                                                                     |
+| **R5 Living world**      | News feed, achievements, milestones, board reactions, trophy cabinet, career history, season celebration                                                                                                                                                                                                                                                               |
+| **R6 Polish**            | Accessibility audit (axe), performance, reduced-motion review, screenshots in the README                                                                                                                                                                                                                                                                               |
 
-**Not adding:**
+## 8. Risks
 
-- **Animation library** (Framer Motion): CSS transitions and the Web Animations API cover our needs.
-- **Audio library** (Howler.js): the Web Audio API is enough and teaches you more.
-- **UI kit** (MUI/shadcn): we want our own identity.
-- **Chart library**: a few simple bars and sparklines in SVG.
-- **Router**: the existing store-based navigation stays.
-- **Optional dev dependency:** `@axe-core/playwright` to automate an accessibility audit. I'd add it; it's dev-only.
-
-## 9. Phased plan (each phase playable, tested and committed)
-
-| Phase                    | Contents                                                                                                                                                           | Rough effort |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
-| **R1 Foundations**       | Tokens, fonts, AppShell (sidebar, top bar, Continue), component library, generated crests and avatars, save v2 migration; rebuild **Home, Squad, Player, League**  | 2 days       |
-| **R2 Remaining screens** | Inbox, Tactics (pitch with drag and keyboard), Training, Matches, Club, You, Title, New career, Season review, Settings shell, command palette                     | 2 days       |
-| **R3 Audio**             | Audio engine, mini player, synthesised UI sounds, licensed music and SFX with credits, settings page, autoplay handling                                            | 1–1.5 days   |
-| **R4 Matchday**          | Programme preview, scoreboard, 2D pitch (ball zone, chance map, momentum, formations), live latest scores (vidiprinter), crowd audio, goal moment, HT/FT summaries | 2 days       |
-| **R5 Living world**      | News feed (results, streaks, upsets, title and relegation races, top-scorer race, milestones), post-match reports, rivalries, trophy cabinet, board reactions      | 1.5 days     |
-| **R6 Polish**            | Accessibility audit (axe), reduced motion, performance pass, optional local real-asset pack, docs/GUIDE.md, screenshots for the README                             | 1 day        |
-
-Total about 10 days of focused work. Each phase ends with the full check, the E2E test updated, before/after screenshots, and a commit.
-
-## 10. Risks and limitations
-
-1. **Scope.** This is as big as M1. Mitigation: strict phases; quality over quantity; the gameplay engine is frozen during the redesign.
-2. **Music quality and fit.** Free tracks vary; finding 6–10 that sound like a football menu takes curation. You'll get a shortlist to approve before anything is committed.
-3. **Licence mistakes.** Mitigation: CREDITS.md, a test that enforces it, and only CC0/CC BY sources.
-4. **No real crests or photos in the public game.** Generated art must look good enough. I'll prototype crests and avatars first (R1) so you can judge early.
-5. **2D pitch honesty.** It shows zones and chances, not players running. It will read as "match tracker", not "highlights".
-6. **Repo size** grows by about 20 MB of audio. Acceptable without Git LFS.
-7. **Accessibility**: motion and sound must be optional. Reduced motion and mute are respected everywhere.
-8. **Save compatibility**: M1 saves migrate to v2 automatically (tested with a fixture save).
-9. **Gameplay changes I'd suggest but keep out unless you agree:** a half-time team talk with a small morale effect, and rivalry matches counting as "big games" (more pressure, larger morale swings).
-
-## 11. Learning support
-
-- Every file starts with a plain-language header: what it does, why it exists, and who calls it.
-- Every function and component gets a comment explaining what and why. Non-obvious lines get their own comment.
-- **docs/GUIDE.md** walks through the whole flow: a click → command → engine → new state → store → screen → sound. It includes a diagram and "how to add a new screen / sound / news template" recipes.
+1. **Scope:** strict phases, and the gameplay engine is frozen except for the team talk.
+2. **Licences:** the CREDITS.md test, and only CC0 or CC BY.
+3. **Private files leaking:** gitignored, never in builds, and a test checks that `dist/` contains no `private/` folder.
+4. **Accessibility:** contrast-checked tokens, reduced motion, mute, full keyboard support.
+5. **Save compatibility:** v1 → v2 migration with a fixture test.
