@@ -27,7 +27,7 @@ The planning stages came first; implementation started only once each was approv
    - Rebuilt screens: Title, Home, Squad, Player profile, League table, Stats.
    - Compatibility layer (`legacy.css`) so the screens not yet rebuilt still look consistent.
    - [GUIDE.md](GUIDE.md), the learning guide.
-7. **Release preparation:** README with screenshots, a stricter `.gitignore`, this log, and the `v0.1.0` tag.
+7. **Release preparation:** README with screenshots, a stricter `.gitignore`, this log, the `v0.1.0` tag, and publication as the public GitHub repository `terrace-football-manager`.
 
 ### Verification at the end of the session
 
@@ -63,7 +63,7 @@ The planning stages came first; implementation started only once each was approv
 - Reloading during a live match restarts that match from kick-off.
 - Fictional league balance: the favourite wins the title about 20% of the time (target 25–60%), because its top clubs are too evenly matched. Likely fix: a steeper top end in `generateFictionalFacts` (`src/engine/pack/fictional.ts`), then `npm run pack:fictional` and rerunning the harness.
 - No automated accessibility audit yet; phone layouts are not optimised.
-- The code licence hasn't been chosen yet (see the README).
+- No code licence (decided 2026-12-01): all rights reserved for now; it can be added later.
 
 ---
 
