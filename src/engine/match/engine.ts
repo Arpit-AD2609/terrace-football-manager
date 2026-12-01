@@ -41,8 +41,8 @@ export const ENGINE = {
   homeControl: 1.05,
   homeChanceLogit: 0.28,
   attackBase: 0.53,
-  chanceLogitBase: -0.7,
-  chanceQualitySlope: 0.15,
+  chanceLogitBase: -0.76,
+  chanceQualitySlope: 0.13,
   presenceSlope: 0.45,
   turnoverBase: 0.06,
   breakBase: 0.05,
@@ -55,7 +55,7 @@ export const ENGINE = {
   cornerAfterBlock: 0.6,
   cornerChance: 0.22,
   freeKickShot: 0.05,
-  injuryHazard: 0.00004,
+  injuryHazard: 0.00006,
   drainPerMinute: 0.3,
   xgBase: {
     open: 0.095,
@@ -845,7 +845,15 @@ function tickOnce(state: MatchState): void {
     emit(state, { kind: "spell", side: attSide, phase });
   }
 
-  if (state.tick === state.firstHalfEnd) emit(state, { kind: "halfTime" });
+  if (state.tick === state.firstHalfEnd) {
+    emit(state, { kind: "halfTime" });
+    for (const sideKey of ["home", "away"] as const) {
+      const boost = state.sides[sideKey].input.mods.halfTimeBoost;
+      if (boost > 0)
+        for (const o of state.sides[sideKey].onPitch)
+          o.player.state.condition = clamp(o.player.state.condition + boost, 0, 100);
+    }
+  }
   if (state.tick >= state.totalTicks) {
     state.finished = true;
     emit(state, { kind: "fullTime" });
@@ -881,6 +889,10 @@ export function applyChange(
       return null;
     }
     case "instructions":
+      side.input.familiarity = Math.max(
+        35,
+        side.input.familiarity - 4 / side.input.mods.changeImpact,
+      );
       side.instructions = { ...change.instructions };
       side.units = null;
       emit(state, { kind: "tactic", side: sideKey, description: "change the team instructions" });
@@ -913,6 +925,10 @@ export function applyChange(
       });
       if (next.length !== side.onPitch.length) return "The new shape must use the same players.";
       side.onPitch = next;
+      side.input.familiarity = Math.max(
+        30,
+        side.input.familiarity - 10 / side.input.mods.changeImpact,
+      );
       side.instructions = { ...change.tactics.instructions };
       side.units = null;
       emit(state, { kind: "tactic", side: sideKey, description: `switch to ${formation.name}` });

@@ -267,6 +267,34 @@ export interface SeasonInfo {
   deductions: Record<string, number>;
 }
 
+export interface TrainingReportLine {
+  playerId: string;
+  /** Attribute changes that crossed a whole number this week (e.g. finishing 13 → 14). */
+  improved: string[];
+  declined: string[];
+  roleProgress: { roleId: RoleId; from: number; to: number } | null;
+  injury: string | null;
+}
+
+export interface TrainingReport {
+  week: number;
+  focus: TrainingFocus;
+  intensity: TrainingIntensity;
+  familiarityGain: number;
+  lines: TrainingReportLine[];
+}
+
+export interface SeasonSummary {
+  label: string;
+  position: number;
+  points: number;
+  objective: Objective;
+  verdict: string;
+  awards: { title: string; playerId: string | null; value: string }[];
+  improvers: { playerId: string; from: number; to: number }[];
+  xpEarned: number;
+}
+
 export interface GameState {
   version: number;
   seed: string;
@@ -275,6 +303,8 @@ export interface GameState {
   season: SeasonInfo;
   /** Next week to be played, 1–38; 39 once the season is complete. */
   week: number;
+  /** Within a week: plan training → (training + events) → pre-match → (match) → next week. */
+  stage: "planning" | "preMatch";
   phase: "inSeason" | "seasonEnd" | "sacked";
   clubs: Record<string, Club>;
   players: Record<string, Player>;
@@ -283,9 +313,11 @@ export interface GameState {
   inbox: InboxItem[];
   events: ActiveEvent[];
   training: TrainingPlan;
-  /** Event template id → last week it fired at each club ("clubId:templateId"). */
+  lastTraining: TrainingReport | null;
+  /** "clubId:templateId" → last week that event fired at that club. */
   eventCooldowns: Record<string, number>;
-  /** Whether each week's training has already been processed for the current week. */
-  trainingDoneWeek: number;
+  /** Overall ratings at the start of the season, for the development summary. */
+  seasonStartOverall: Record<string, number>;
+  summary: SeasonSummary | null;
   idCounter: number;
 }

@@ -18,6 +18,8 @@ export interface MatchMods {
   changeImpact: number;
   bigGame: number;
   conditioning: number;
+  /** Condition restored to your XI at half-time (Second wind perk). */
+  halfTimeBoost: number;
 }
 
 export const NEUTRAL_MODS: MatchMods = {
@@ -27,6 +29,7 @@ export const NEUTRAL_MODS: MatchMods = {
   changeImpact: 1,
   bigGame: 1,
   conditioning: 1,
+  halfTimeBoost: 0,
 };
 
 export interface MatchSideInput {
