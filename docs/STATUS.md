@@ -1,5 +1,15 @@
 # Status
 
+## Redesign "Floodlights" (docs/REDESIGN.md)
+
+| Phase          | State                                                                                                                                                                                                                                                                                                 |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1 Foundations | **Done** (2026-12-01): club identity and save v2, private asset system, design tokens and fonts, app shell, component library, generated crests, avatars and stadium art; Title, Home, Squad, Player, League and Stats rebuilt; other screens restyled through the compatibility layer; docs/GUIDE.md |
+| R2 Audio       | Next: needs your approval of a music shortlist                                                                                                                                                                                                                                                        |
+| R3–R6          | Planned                                                                                                                                                                                                                                                                                               |
+
+Known R1 limitations: Inbox, Tactics, Training, Matches, Club, You, New career, Match centre and Season review use the compatibility styles until R3/R4. Some of their spacing (aligned columns of text) looks plainer than the rebuilt screens.
+
 Last updated: 2026-12-01.
 
 ## Milestone M1 (one season): implemented

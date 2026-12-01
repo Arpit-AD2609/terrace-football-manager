@@ -21,7 +21,7 @@ function useMounted(): boolean {
 }
 
 /** Colour of the bar fill. "auto" picks red / yellow / green from the value. */
-type MeterTone = "club" | "good" | "warn" | "bad" | "auto";
+type MeterTone = "club" | "good" | "warn" | "bad" | "neutral" | "auto";
 
 export function Meter({
   value,

@@ -40,6 +40,10 @@ npm run dev          # http://127.0.0.1:5173
 
 The game starts with the built-in **fictional league**: 20 invented clubs and players.
 
+### Optional: your own crests and photos (local only)
+
+Put image files in `private-assets/crests/`, `private-assets/players/` or `private-assets/stadiums/`, named by club or player (e.g. `arsenal.png`, `bukayo-saka.jpg`). Then run `npm run assets:manifest` and restart `npm run dev`. The folder is gitignored and never included in a build. Without it the game uses generated crests and avatars. See docs/GUIDE.md, section 6.
+
 ### Optional: real 2025/26 squads (local only)
 
 ```bash
@@ -101,4 +105,6 @@ npm run pack:fictional  # rebuild the committed fictional pack (seeded, determin
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): design and technical decisions
 - [docs/UI.md](docs/UI.md): the teletext design system
 - [docs/STATUS.md](docs/STATUS.md): what's done, what's next, known limitations
+- [docs/REDESIGN.md](docs/REDESIGN.md): the Floodlights redesign plan
+- [docs/GUIDE.md](docs/GUIDE.md): how the code fits together, with recipes
 - [docs/RESEARCH.md](docs/RESEARCH.md): data sources and calibration targets

@@ -29,7 +29,6 @@ export interface UiState {
   saveStatus: "idle" | "saving" | "saved" | "error";
   /** Digits typed so far for a page jump. */
   typed: string;
-  calm: boolean;
 }
 
 type Listener = () => void;
@@ -42,7 +41,6 @@ let state: UiState = {
   live: null,
   saveStatus: "idle",
   typed: "",
-  calm: localStorage.getItem("terrace-calm") === "1",
 };
 const listeners = new Set<Listener>();
 

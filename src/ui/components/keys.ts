@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { back, go, notify, store } from "../store/store.ts";
 import { PAGE_EXISTS } from "../pages.ts";
+import { continueWeek } from "../actions.ts";
 
 export interface KeyDef {
   label: string;
@@ -39,6 +40,8 @@ export function useGlobalKeys(): void {
         const k = handlers[keyIndex];
         e.preventDefault();
         if (k && !k.disabled) k.onSelect();
+        // F4 always means "Continue": pages without their own fourth action use the top bar's.
+        else if (!k && keyIndex === 3 && store.get().game) continueWeek(store.get().game!);
         return;
       }
       if (isTyping(e.target)) return;

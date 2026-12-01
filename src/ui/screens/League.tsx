@@ -1,7 +1,12 @@
 import { PageFrame } from "../components/PageFrame.tsx";
-import { DataTable } from "../components/DataTable.tsx";
+import { Card } from "../components/Card.tsx";
+import { Table } from "../components/Table.tsx";
+import { Crest } from "../components/Crest.tsx";
+import { Avatar } from "../components/Avatar.tsx";
+import { FormDots, Pill } from "../components/Badges.tsx";
+import { leagueTable } from "../gameData.ts";
 import { go, useStore } from "../store/store.ts";
-import { computeTable, positionOf, type TableRow } from "../../engine/season/table.ts";
+import { positionOf, type TableRow } from "../../engine/season/table.ts";
 import type { Fixture, Player } from "../../engine/model/types.ts";
 import { avgRating, openPlayer } from "../format.ts";
 import { continueWeek } from "../actions.ts";
@@ -104,151 +109,195 @@ export function Fixtures() {
   );
 }
 
+/** Table zones: positions that mean something (European places, relegation). */
+function zoneOf(position: number): { label: string; className: string } | null {
+  if (position <= 4) return { label: "Top four", className: "is-top" };
+  if (position >= 18) return { label: "Relegation", className: "is-danger" };
+  return null;
+}
+
+/**
+ * League table (page 410): every club with crest, record, goal difference, points and form.
+ * Rows are tinted for your club, the top four and the relegation zone (with words in a column
+ * too, so the meaning never depends on colour alone).
+ */
 export function LeagueTable() {
+  // The career, read-only.
   const game = useStore((s) => s.game)!;
-  const table = computeTable(game.clubs, game.fixtures, game.season.deductions);
-  const userId = game.manager.clubId;
+  const table = leagueTable(game);
+  const myId = game.manager.clubId;
   return (
     <PageFrame
       page={410}
       title="League table"
+      eyebrow={`${game.realPeople ? "Premier League" : "The League"} · ${game.season.label}`}
+      legacy={false}
       keys={[
-        { label: "Results 400", onSelect: () => go(400) },
-        { label: "Stats 420", onSelect: () => go(420) },
+        { label: "Results", onSelect: () => go(400) },
+        { label: "Stats leaders", onSelect: () => go(420) },
         null,
-        { label: "Continue", onSelect: () => continueWeek(game) },
+        null,
       ]}
     >
-      <DataTable<TableRow>
-        caption="League table"
-        rows={table}
-        rowKey={(r) => r.clubId}
-        rowClass={(r) => (r.clubId === userId ? "mine" : undefined)}
-        columns={[
-          { key: "pos", label: "Pos", num: true, render: (r) => positionOf(table, r.clubId) },
-          {
-            key: "club",
-            label: "Club",
-            render: (r) => (
-              <span
-                className={
-                  positionOf(table, r.clubId) > 17 && r.clubId !== userId ? "c-red" : undefined
-                }
-              >
-                {game.clubs[r.clubId]!.name}
-                {r.deducted ? <span className="c-red"> (−{r.deducted})</span> : null}
-              </span>
-            ),
-          },
-          { key: "p", label: "P", title: "Played", num: true, render: (r) => r.played },
-          { key: "w", label: "W", title: "Won", num: true, render: (r) => r.won },
-          { key: "d", label: "D", title: "Drawn", num: true, render: (r) => r.drawn },
-          { key: "l", label: "L", title: "Lost", num: true, render: (r) => r.lost },
-          { key: "gf", label: "F", title: "Goals for", num: true, render: (r) => r.goalsFor },
-          {
-            key: "ga",
-            label: "A",
-            title: "Goals against",
-            num: true,
-            render: (r) => r.goalsAgainst,
-          },
-          {
-            key: "gd",
-            label: "GD",
-            title: "Goal difference",
-            num: true,
-            render: (r) => (r.goalDifference > 0 ? `+${r.goalDifference}` : r.goalDifference),
-          },
-          { key: "pts", label: "Pts", title: "Points", num: true, render: (r) => r.points },
-          {
-            key: "form",
-            label: "Form",
-            render: (r) => (
-              <span>
-                {r.form.map((x, i) => (
-                  <span key={i} className={x === "W" ? "c-green" : x === "L" ? "c-red" : "c-white"}>
-                    {x}
-                  </span>
-                ))}
-              </span>
-            ),
-          },
-        ]}
-      />
-      <p className="dim">The bottom three are relegated (shown in red).</p>
+      <Card padded={false}>
+        <Table<TableRow>
+          caption="League table"
+          rows={table}
+          rowKey={(r) => r.clubId}
+          // Clicking a club opens its fixtures and results.
+          rowClass={(r) =>
+            r.clubId === myId ? "is-mine" : zoneOf(positionOf(table, r.clubId))?.className
+          }
+          columns={[
+            { key: "pos", label: "#", num: true, render: (r) => positionOf(table, r.clubId) },
+            {
+              key: "club",
+              label: "Club",
+              render: (r) => (
+                <span className="league-club">
+                  <Crest club={game.clubs[r.clubId]!} size={24} />
+                  <strong>{game.clubs[r.clubId]!.name}</strong>
+                  {/* Points deductions from the spending rules. */}
+                  {r.deducted > 0 && <Pill tone="bad">−{r.deducted} pts</Pill>}
+                </span>
+              ),
+            },
+            { key: "p", label: "P", title: "Played", num: true, render: (r) => r.played },
+            { key: "w", label: "W", title: "Won", num: true, render: (r) => r.won },
+            { key: "d", label: "D", title: "Drawn", num: true, render: (r) => r.drawn },
+            { key: "l", label: "L", title: "Lost", num: true, render: (r) => r.lost },
+            { key: "gf", label: "F", title: "Goals for", num: true, render: (r) => r.goalsFor },
+            {
+              key: "ga",
+              label: "A",
+              title: "Goals against",
+              num: true,
+              render: (r) => r.goalsAgainst,
+            },
+            {
+              key: "gd",
+              label: "GD",
+              title: "Goal difference",
+              num: true,
+              render: (r) => (r.goalDifference > 0 ? `+${r.goalDifference}` : r.goalDifference),
+            },
+            {
+              key: "pts",
+              label: "Pts",
+              title: "Points",
+              num: true,
+              render: (r) => <strong className="league-pts">{r.points}</strong>,
+            },
+            { key: "form", label: "Form", render: (r) => <FormDots form={r.form} size={20} /> },
+            {
+              key: "zone",
+              label: "Zone",
+              render: (r) => zoneOf(positionOf(table, r.clubId))?.label ?? "",
+            },
+          ]}
+        />
+      </Card>
     </PageFrame>
   );
 }
 
+/** One leaderboard card (goals, assists, ratings…) with pictures and club crests. */
+function Leaders({
+  title,
+  players,
+  value,
+}: {
+  title: string;
+  players: Player[];
+  value: (p: Player) => string;
+}) {
+  // The career, for club lookups and opening player pages.
+  const game = useStore((s) => s.game)!;
+  return (
+    <Card title={title}>
+      {players.length === 0 ? (
+        <p className="ui-muted">No data yet. Play a few matches.</p>
+      ) : (
+        <ol className="leaders">
+          {players.map((p, i) => {
+            const club = game.clubs[p.clubId]!;
+            return (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  className={`leaders__row${p.clubId === game.manager.clubId ? " is-mine" : ""}`}
+                  onClick={() => openPlayer(game, p)}
+                >
+                  <span className="leaders__rank num">{i + 1}</span>
+                  <Avatar player={p} club={club} size={30} />
+                  <span className="leaders__name">
+                    <strong>{p.shortName}</strong>
+                    <span className="ui-muted">{club.shortName}</span>
+                  </span>
+                  <span className="leaders__value num">{value(p)}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </Card>
+  );
+}
+
+/** Season stats (page 420): leaderboards across the whole league. */
 export function Stats() {
   const game = useStore((s) => s.game)!;
   const players = Object.values(game.players);
-  const top = (score: (p: Player) => number, n = 10) =>
+  // Top N players by a score, ignoring anyone with a score of zero.
+  const top = (score: (p: Player) => number, n = 8) =>
     players
       .filter((p) => score(p) > 0)
       .sort((a, b) => score(b) - score(a))
       .slice(0, n);
-  const list = (title: string, rows: Player[], value: (p: Player) => string) => (
-    <section>
-      <h2>{title}</h2>
-      {rows.length === 0 ? (
-        <p className="dim">No data yet.</p>
-      ) : (
-        <ol className="plain">
-          {rows.map((p, i) => (
-            <li key={p.id}>
-              <button
-                type="button"
-                className={`btn${p.clubId === game.manager.clubId ? " c-yellow" : ""}`}
-                onClick={() => openPlayer(game, p)}
-              >
-                {String(i + 1).padStart(2, " ")} {p.shortName.padEnd(20, " ")}{" "}
-                {game.clubs[p.clubId]!.shortName.padEnd(13, " ")}
-                <span className="c-cyan">{value(p)}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      )}
-    </section>
-  );
   return (
     <PageFrame
       page={420}
       title="Season stats"
-      keys={[
-        { label: "Table 410", onSelect: () => go(410) },
-        null,
-        null,
-        { label: "Continue", onSelect: () => continueWeek(game) },
-      ]}
+      legacy={false}
+      keys={[{ label: "League table", onSelect: () => go(410) }, null, null, null]}
     >
-      <div className="cols">
-        {list(
-          "Goals",
-          top((p) => p.stats.goals),
-          (p) => String(p.stats.goals),
-        )}
-        {list(
-          "Assists",
-          top((p) => p.stats.assists),
-          (p) => String(p.stats.assists),
-        )}
-        {list(
-          "Average rating (5+ apps)",
-          top((p) => (p.stats.apps >= 5 ? p.stats.ratingSum / p.stats.apps : 0)),
-          avgRating,
-        )}
-        {list(
-          "Clean sheets",
-          top((p) => (p.naturalPosition === "GK" ? p.stats.cleanSheets : 0), 5),
-          (p) => String(p.stats.cleanSheets),
-        )}
-        {list(
-          "Cards",
-          top((p) => p.stats.yellows + p.stats.reds * 3, 5),
-          (p) => `${p.stats.yellows}Y ${p.stats.reds}R`,
-        )}
+      <div className="grid-12">
+        <div className="span-4">
+          <Leaders
+            title="Goals"
+            players={top((p) => p.stats.goals)}
+            value={(p) => String(p.stats.goals)}
+          />
+        </div>
+        <div className="span-4">
+          <Leaders
+            title="Assists"
+            players={top((p) => p.stats.assists)}
+            value={(p) => String(p.stats.assists)}
+          />
+        </div>
+        <div className="span-4">
+          <Leaders
+            title="Average rating (5+ apps)"
+            players={top((p) => (p.stats.apps >= 5 ? p.stats.ratingSum / p.stats.apps : 0))}
+            value={avgRating}
+          />
+        </div>
+        <div className="span-6">
+          <Leaders
+            title="Clean sheets"
+            players={top((p) => (p.naturalPosition === "GK" ? p.stats.cleanSheets : 0), 5)}
+            value={(p) => String(p.stats.cleanSheets)}
+          />
+        </div>
+        <div className="span-6">
+          <Leaders
+            title="Cards"
+            players={top((p) => p.stats.yellows + p.stats.reds * 3, 5)}
+            value={(p) => `${p.stats.yellows}Y ${p.stats.reds}R`}
+          />
+        </div>
       </div>
     </PageFrame>
   );

@@ -203,6 +203,10 @@
 .ui-meter__fill--club {
   background: var(--club-line);
 }
+/* Middle-of-the-road values: present but not shouting. */
+.ui-meter__fill--neutral {
+  background: #6f8396;
+}
 .ui-meter__value {
   font-family: var(--font-display);
   font-weight: 600;

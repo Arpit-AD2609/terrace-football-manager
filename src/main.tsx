@@ -14,6 +14,7 @@ import "./ui/styles/tokens.css";
 import "./ui/styles/base.css";
 import "./ui/styles/components.css";
 import "./ui/styles/shell.css";
+import "./ui/styles/screens.css";
 import "./ui/styles/legacy.css";
 import { App } from "./ui/App.tsx";
 

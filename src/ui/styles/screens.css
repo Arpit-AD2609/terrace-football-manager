@@ -1,0 +1,667 @@
+/*
+ * Screen-specific styles for the rebuilt screens. Each block is prefixed with the screen's own
+ * class (home-, squad-, player-, league-, title-) so screens never affect each other.
+ */
+
+/* ===================================================================== Home ========= */
+/* Next-match hero: stadium art on top, teams in the middle, facts strip at the bottom. */
+.home-match {
+  position: relative;
+}
+.home-match__art {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 200px;
+  /* Fade the art into the card so the text below stays readable. */
+  mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+  opacity: 0.7;
+}
+/* A dark veil over the top of the art keeps the small text above it readable. */
+.home-match__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 24, 32, 0.75),
+    rgba(15, 24, 32, 0.2) 45%,
+    transparent
+  );
+}
+.home-match__body {
+  position: relative;
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+}
+.home-match__head {
+  align-self: stretch;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+.home-match__head .eyebrow {
+  color: var(--fog);
+}
+.home-match__teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-5);
+  width: 100%;
+}
+/* The "v" sits in the middle column, between the two teams. */
+.home-match__vs {
+  grid-row: 1;
+  grid-column: 2;
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: var(--mist);
+}
+.home-match__team {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  grid-row: 1;
+  grid-column: 3;
+}
+/* The left team is mirrored: crest on the outside, text towards the middle. */
+.home-match__team--left {
+  grid-column: 1;
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.home-match__team--left .home-match__team-text {
+  align-items: flex-end;
+}
+.home-match__team-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.home-match__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1;
+}
+.home-match__facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  position: relative;
+}
+.home-match__facts > div {
+  padding: var(--space-3) var(--space-5);
+  border-right: 1px solid var(--line);
+}
+.home-match__facts > div:last-child {
+  border-right: 0;
+}
+.home-match__facts dd {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+}
+
+/* This-week to-do list. */
+.todo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.todo li {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  color: var(--mist);
+}
+.todo li > div {
+  display: flex;
+  flex-direction: column;
+}
+.todo__title {
+  font-weight: 600;
+  color: var(--chalk);
+}
+.todo li.is-done svg {
+  color: var(--turf);
+}
+.todo li.is-current svg {
+  color: var(--floodlight);
+}
+.todo li.is-attention svg {
+  color: var(--floodlight);
+  /* A gentle pulse draws the eye to things that need doing. */
+  animation: pulse 2s ease-in-out infinite;
+}
+.todo__actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* Inbox highlights. */
+.home-inbox {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.home-inbox__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--fast) ease;
+}
+.home-inbox__item:hover {
+  background: var(--terrace);
+}
+.home-inbox__title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-inbox__title.is-read {
+  font-weight: 400;
+  color: var(--fog);
+}
+.home-last {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+
+/* League snapshot. */
+.home-table__club {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Squad pulse. */
+.pulse {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.pulse dt {
+  font-size: var(--text-xs);
+  color: var(--mist);
+}
+.pulse dd {
+  margin: 4px 0 0;
+}
+.pulse__wide {
+  grid-column: 1 / -1;
+}
+.pulse__star {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 700px) {
+  .home-match__facts {
+    grid-template-columns: 1fr;
+  }
+  .home-match__facts > div {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .home-match__name {
+    font-size: 22px;
+  }
+}
+
+/* ===================================================================== Squad ======== */
+.squad-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+/* Filter chips: pressed chips light up in the floodlight colour. */
+.chip {
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--stand);
+  color: var(--fog);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition:
+    background var(--fast) ease,
+    color var(--fast) ease;
+}
+.chip:hover {
+  background: var(--terrace);
+}
+.chip[aria-pressed="true"] {
+  background: var(--floodlight);
+  border-color: var(--floodlight);
+  color: #14202a;
+}
+.squad-player {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.squad-player__text {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+/* Position and overall rating as small badges. */
+.pos-badge {
+  display: inline-block;
+  min-width: 38px;
+  text-align: center;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--terrace);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+}
+.ovr-chip {
+  display: inline-block;
+  min-width: 34px;
+  text-align: center;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--club) 35%, var(--terrace));
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+}
+.ui-table td .ui-meter {
+  min-width: 140px;
+}
+
+/* ===================================================================== Player ======= */
+/* The player card: picture, details, big overall number, all on a club-tinted panel. */
+.player-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-6);
+  align-items: center;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(120deg, color-mix(in srgb, var(--club) 45%, transparent), transparent 55%),
+    var(--stand);
+}
+.player-card__picture {
+  /* A ring in the club's line colour around the picture. */
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--club-line);
+  display: inline-flex;
+}
+.player-card__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.player-card__line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.player-card__number {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 1;
+  color: var(--club-line);
+}
+.player-card__facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, auto));
+  gap: var(--space-2) var(--space-6);
+  justify-content: start;
+}
+.player-card__facts dt {
+  font-size: var(--text-xs);
+  color: var(--mist);
+}
+.player-card__facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.player-card__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.player-card__overall {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 160px;
+}
+.player-card__overall-num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 72px;
+  line-height: 1;
+}
+.player-card__condition {
+  width: 100%;
+  margin-top: var(--space-2);
+}
+.player-disclaimer {
+  margin: var(--space-2) 0 var(--space-5);
+}
+.player-attrs {
+  margin-bottom: var(--space-5);
+}
+.player-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+/* Attribute rows: name, bar, number. Key attributes are highlighted. */
+.attr-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.attr-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px 2.5ch;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+.attr-list__value {
+  text-align: right;
+  font-weight: 600;
+}
+.attr-list li.is-key .attr-list__name,
+.attr-list li.is-key .attr-list__value {
+  color: var(--floodlight);
+  font-weight: 700;
+}
+.attr-list__bar .ui-meter {
+  width: 100%;
+}
+/* Season numbers as four tiles. */
+.stat-tiles {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.stat-tiles > div {
+  background: var(--terrace);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+.stat-tiles dt {
+  font-size: var(--text-xs);
+  color: var(--mist);
+}
+.stat-tiles dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 30px;
+}
+.morale-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.morale-log li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+.talk-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.ui-select {
+  min-height: 44px;
+  background: var(--terrace);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-3);
+  width: 100%;
+}
+@media (max-width: 900px) {
+  .player-card {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+  .player-card__facts {
+    grid-template-columns: repeat(3, minmax(0, auto));
+  }
+  .player-card__overall {
+    align-items: flex-start;
+  }
+}
+
+/* ===================================================================== League ======= */
+.league-club {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.league-pts {
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+/* Top-four rows get a green edge. */
+.ui-table tbody tr.is-top td:first-child {
+  box-shadow: inset 3px 0 0 var(--turf);
+}
+/* Leaderboards. */
+.leaders {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.leaders__row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 2ch 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--fast) ease;
+}
+.leaders__row:hover {
+  background: var(--terrace);
+}
+.leaders__row.is-mine {
+  background: color-mix(in srgb, var(--club) 22%, transparent);
+}
+.leaders__rank {
+  color: var(--mist);
+}
+.leaders__name {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  min-width: 0;
+}
+.leaders__value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+}
+
+/* ===================================================================== Title ======== */
+.title {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+}
+/* The stadium scene fills the top of the screen. */
+.title-scene {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 420px;
+}
+/* Each floodlight flickers on once, like real lights warming up (see @keyframes lights-on). */
+.title-light {
+  animation: lights-on 1.6s ease-out both;
+}
+.title__content {
+  position: relative;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 150px max(16px, env(safe-area-inset-right, 0px)) var(--space-8)
+    max(16px, env(safe-area-inset-left, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+/* The wordmark: huge, condensed, with a soft floodlit glow. */
+.title__wordmark {
+  font-size: clamp(64px, 12vw, 132px);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-shadow: 0 0 40px rgba(255, 236, 190, 0.25);
+}
+.title__tagline {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-lg);
+  color: var(--floodlight);
+  letter-spacing: 0.05em;
+  margin-top: -8px;
+}
+.title__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+.title__continue {
+  min-height: 52px;
+  font-size: 20px;
+}
+.title__panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-5);
+}
+.title__slots,
+.title__packs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.title__slot {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--terrace);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--medium) var(--ease-out),
+    border-color var(--fast) ease;
+}
+.title__slot:hover:not(.is-empty) {
+  transform: translateX(4px);
+  border-color: var(--floodlight);
+}
+.title__slot.is-empty {
+  background: transparent;
+  cursor: default;
+  grid-template-columns: 90px 1fr;
+}
+.title__packs li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.title__error {
+  color: var(--card-red-text);
+}
+.title__credits {
+  font-size: var(--text-xs);
+}
+code {
+  font-family: ui-monospace, monospace;
+  background: var(--terrace);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+@media (max-width: 800px) {
+  .title__panels {
+    grid-template-columns: 1fr;
+  }
+  .title__content {
+    padding-top: 110px;
+  }
+}
