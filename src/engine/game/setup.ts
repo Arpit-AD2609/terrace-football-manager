@@ -13,8 +13,10 @@ import { createFinance } from "../finance/finance.ts";
 import { createBoard } from "../finance/board.ts";
 import { createManager } from "../manager/manager.ts";
 import { answersComplete, type Answers } from "../manager/questionnaire.ts";
+import { generatedColors, generatedStadiumName } from "../identity/clubIdentity.ts";
 
-export const SAVE_VERSION = 1;
+/** Save format version. 2 added club colours and stadium names (see save/save.ts migrations). */
+export const SAVE_VERSION = 2;
 
 export interface CareerSetup {
   managerName: string;
@@ -112,6 +114,9 @@ export function newCareer(
       tier: c.tier,
       reputation: c.reputation,
       stadiumCapacity: c.stadiumCapacity,
+      // Identity: from the pack when present, otherwise generated (older packs lack it).
+      stadiumName: c.stadiumName ?? generatedStadiumName(c.id, c.shortName),
+      colors: c.colors ? { ...c.colors } : generatedColors(c.id),
       squadValue: c.squadValue,
       finance: createFinance(c, squad, rank + 1, rngFor(seed, "past-finance", c.id).next()),
       tactics: tactics.get(c.id)!,

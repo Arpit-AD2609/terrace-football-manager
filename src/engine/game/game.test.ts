@@ -13,7 +13,7 @@ import {
 } from "./commands.ts";
 import { preMatchIssues } from "./week.ts";
 import { computeTable } from "../season/table.ts";
-import { exportSave, importSave } from "../save/save.ts";
+import { checksum, exportSave, importSave } from "../save/save.ts";
 import { QUESTIONS, type Answers } from "../manager/questionnaire.ts";
 import type { GameState } from "../model/types.ts";
 
@@ -148,5 +148,34 @@ describe("career", () => {
         JSON.stringify({ format: "terrace-save", version: 99, checksum: "x", state: "{}" }),
       ).ok,
     ).toBe(false);
+  });
+});
+
+describe("save migration v1 → v2", () => {
+  it("fills club colours and stadium names in an old save", () => {
+    // Build a current save, then turn it back into a version-1 save (no identity fields).
+    const v2 = start("migration");
+    const v1 = structuredClone(v2) as unknown as Record<string, unknown>;
+    v1.version = 1;
+    for (const club of Object.values(v1.clubs as Record<string, Record<string, unknown>>)) {
+      delete club.colors;
+      delete club.stadiumName;
+    }
+    // Wrap it like an exported file (with a matching checksum) and import it.
+    const body = JSON.stringify(v1);
+    const file = JSON.stringify({
+      format: "terrace-save",
+      version: 1,
+      checksum: checksum(body),
+      state: body,
+    });
+    const res = importSave(file);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.state.version).toBe(2);
+    for (const club of Object.values(res.state.clubs)) {
+      expect(club.colors.primary).toMatch(/^#[0-9A-Fa-f]{6}$/);
+      expect(club.stadiumName.length).toBeGreaterThan(0);
+    }
   });
 });

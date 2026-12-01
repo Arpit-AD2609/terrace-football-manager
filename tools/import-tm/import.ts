@@ -109,6 +109,34 @@ const SHORT_NAMES: Record<string, string> = {
   "Aston Villa": "Aston Villa",
 };
 
+/**
+ * Kit colours of the 2025/26 Premier League clubs (primary, secondary). Colours are plain facts,
+ * not artwork, so this small table can live in the public repo. Clubs not listed get generated
+ * colours.
+ */
+const REAL_COLORS: Record<string, { primary: string; secondary: string }> = {
+  Arsenal: { primary: "#EF0107", secondary: "#FFFFFF" },
+  "Aston Villa": { primary: "#670E36", secondary: "#95BFE5" },
+  Bournemouth: { primary: "#DA291C", secondary: "#000000" },
+  Brentford: { primary: "#E30613", secondary: "#FFFFFF" },
+  "Brighton & Hove Albion": { primary: "#0057B8", secondary: "#FFFFFF" },
+  Burnley: { primary: "#6C1D45", secondary: "#99D6EA" },
+  Chelsea: { primary: "#034694", secondary: "#FFFFFF" },
+  "Crystal Palace": { primary: "#1B458F", secondary: "#C4122E" },
+  Everton: { primary: "#003399", secondary: "#FFFFFF" },
+  Fulham: { primary: "#FFFFFF", secondary: "#000000" },
+  "Leeds United": { primary: "#FFFFFF", secondary: "#1D428A" },
+  Liverpool: { primary: "#C8102E", secondary: "#00B2A9" },
+  "Manchester City": { primary: "#6CABDD", secondary: "#1C2C5B" },
+  "Manchester United": { primary: "#DA291C", secondary: "#FBE122" },
+  "Newcastle United": { primary: "#241F20", secondary: "#FFFFFF" },
+  "Nottingham Forest": { primary: "#DD0000", secondary: "#FFFFFF" },
+  Sunderland: { primary: "#EB172B", secondary: "#FFFFFF" },
+  "Tottenham Hotspur": { primary: "#132257", secondary: "#FFFFFF" },
+  "West Ham United": { primary: "#7A263A", secondary: "#1BB1E7" },
+  "Wolverhampton Wanderers": { primary: "#FDB913", secondary: "#231F20" },
+};
+
 const cleanClubName = (name: string) =>
   name
     .replace(/^AFC /, "")
@@ -236,6 +264,9 @@ async function main(): Promise<void> {
       shortName: SHORT_NAMES[name] ?? name.split(" ")[0]!,
       stadiumCapacity: Math.max(1000, Number(c.stadium_seats) || 20000),
       formationId: (top && FORMATION_MAP[top]) || null,
+      // Identity facts: kit colours from the table above, ground name from the dataset.
+      ...(REAL_COLORS[name] ? { colors: REAL_COLORS[name] } : {}),
+      ...(c.stadium_name ? { stadiumName: c.stadium_name.slice(0, 80) } : {}),
     });
   }
 

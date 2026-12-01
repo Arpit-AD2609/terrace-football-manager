@@ -150,6 +150,10 @@ export interface Club {
   tier: Tier;
   reputation: number; // 1–100
   stadiumCapacity: number;
+  /** Name of the club's ground, e.g. "The Borough Ground". */
+  stadiumName: string;
+  /** Kit colours used to tint the interface ("#RRGGBB"). */
+  colors: { primary: string; secondary: string };
   squadValue: number;
   finance: ClubFinance;
   tactics: TeamTactics;

@@ -16,6 +16,12 @@ import { STYLE_IDS } from "../tactics/styles.ts";
  */
 export const positionSchema = z.enum(POSITIONS);
 
+/** Two kit colours as "#RRGGBB" strings (validated so bad data can't break the styling). */
+export const colorsSchema = z.object({
+  primary: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+  secondary: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+});
+
 export const playerFactsSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1).max(80),
@@ -48,6 +54,10 @@ export const clubFactsSchema = z.object({
   stadiumCapacity: z.number().int().min(1000).max(120000),
   /** Most-used formation, when known. */
   formationId: z.enum(FORMATION_IDS).nullable(),
+  /** Kit colours, when known (optional: older packs don't have them). */
+  colors: colorsSchema.optional(),
+  /** Stadium name, when known. */
+  stadiumName: z.string().min(1).max(80).optional(),
 });
 export type ClubFacts = z.infer<typeof clubFactsSchema>;
 
@@ -103,6 +113,9 @@ export const packClubSchema = z.object({
   reputation: z.number().min(1).max(100),
   formationId: z.enum(FORMATION_IDS),
   styleId: z.enum(STYLE_IDS),
+  /** Kit colours and stadium name (optional: packs built before the redesign lack them). */
+  colors: colorsSchema.optional(),
+  stadiumName: z.string().min(1).max(80).optional(),
 });
 export type PackClub = z.infer<typeof packClubSchema>;
 

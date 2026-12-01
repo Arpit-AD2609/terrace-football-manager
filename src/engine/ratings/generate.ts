@@ -29,6 +29,7 @@ import {
 } from "../pack/schema.ts";
 import { ability } from "./roleRating.ts";
 import { GK_FOR_OUTFIELD, TEMPLATES, templateKey } from "./templates.ts";
+import { generatedColors, generatedStadiumName } from "../identity/clubIdentity.ts";
 
 /** Typical goals / assists per 90 by template, for the stat nudges. */
 const AVG_G90: Record<string, number> = {
@@ -316,6 +317,10 @@ export function buildPack(facts: Facts, seed: string): DataPack {
       reputation,
       formationId,
       styleId: rng.pick(STYLE_BY_TIER[tier]),
+      // Kit colours and ground name: from the facts when known, otherwise generated
+      // deterministically from the club id (same club, same colours, every time).
+      colors: c.colors ?? generatedColors(c.id),
+      stadiumName: c.stadiumName ?? generatedStadiumName(c.id, c.shortName),
     };
   });
 

@@ -227,27 +227,157 @@ const NAME_GROUPS: NameGroup[] = [
   },
 ];
 
-export const FICTIONAL_CLUBS: { name: string; shortName: string; capacity: number }[] = [
-  { name: "Kingsmere United", shortName: "Kingsmere", capacity: 61000 },
-  { name: "Corvenhurst City", shortName: "Corvenhurst", capacity: 55000 },
-  { name: "Ravensholt Athletic", shortName: "Ravensholt", capacity: 52000 },
-  { name: "Harbourside FC", shortName: "Harbourside", capacity: 48000 },
-  { name: "Wexley Wanderers", shortName: "Wexley", capacity: 40000 },
-  { name: "Ashcombe Albion", shortName: "Ashcombe", capacity: 39000 },
-  { name: "Mardale Town", shortName: "Mardale", capacity: 33000 },
-  { name: "Saltmarsh Rovers", shortName: "Saltmarsh", capacity: 32000 },
-  { name: "Brackenford United", shortName: "Brackenford", capacity: 31000 },
-  { name: "Ironbridge Forge", shortName: "Ironbridge", capacity: 30000 },
-  { name: "Elmstead Park", shortName: "Elmstead", capacity: 28000 },
-  { name: "Northgate Celtic", shortName: "Northgate", capacity: 27500 },
-  { name: "Hollowbrook FC", shortName: "Hollowbrook", capacity: 26000 },
-  { name: "Castlereach City", shortName: "Castlereach", capacity: 25500 },
-  { name: "Duncliffe Athletic", shortName: "Duncliffe", capacity: 24000 },
-  { name: "Fernley Vale", shortName: "Fernley", capacity: 21000 },
-  { name: "Tidewater Town", shortName: "Tidewater", capacity: 20000 },
-  { name: "Greystone Rangers", shortName: "Greystone", capacity: 18500 },
-  { name: "Millbourne Orient", shortName: "Millbourne", capacity: 16000 },
-  { name: "Westcote Borough", shortName: "Westcote", capacity: 12500 },
+/**
+ * The fictional league's clubs. Each has hand-picked kit colours and a ground name so the
+ * redesigned interface can give every club its own identity.
+ */
+export const FICTIONAL_CLUBS: {
+  name: string;
+  shortName: string;
+  capacity: number;
+  colors: { primary: string; secondary: string };
+  stadiumName: string;
+}[] = [
+  {
+    name: "Kingsmere United",
+    shortName: "Kingsmere",
+    capacity: 61000,
+    colors: { primary: "#1F4E9E", secondary: "#FFFFFF" },
+    stadiumName: "Kingsmere Park",
+  },
+  {
+    name: "Corvenhurst City",
+    shortName: "Corvenhurst",
+    capacity: 55000,
+    colors: { primary: "#6FB1E0", secondary: "#13294B" },
+    stadiumName: "The Citadel",
+  },
+  {
+    name: "Ravensholt Athletic",
+    shortName: "Ravensholt",
+    capacity: 52000,
+    colors: { primary: "#5B3E8E", secondary: "#E0B13A" },
+    stadiumName: "The Raven's Nest",
+  },
+  {
+    name: "Harbourside FC",
+    shortName: "Harbourside",
+    capacity: 48000,
+    colors: { primary: "#14325C", secondary: "#F28C28" },
+    stadiumName: "Quayside Stadium",
+  },
+  {
+    name: "Wexley Wanderers",
+    shortName: "Wexley",
+    capacity: 40000,
+    colors: { primary: "#E8731A", secondary: "#1A1A1A" },
+    stadiumName: "Old Mill Lane",
+  },
+  {
+    name: "Ashcombe Albion",
+    shortName: "Ashcombe",
+    capacity: 39000,
+    colors: { primary: "#2E7D4F", secondary: "#FFFFFF" },
+    stadiumName: "Ashcombe Road",
+  },
+  {
+    name: "Mardale Town",
+    shortName: "Mardale",
+    capacity: 33000,
+    colors: { primary: "#6E1E34", secondary: "#8CC8E8" },
+    stadiumName: "Fellside",
+  },
+  {
+    name: "Saltmarsh Rovers",
+    shortName: "Saltmarsh",
+    capacity: 32000,
+    colors: { primary: "#1D5C8C", secondary: "#FFFFFF" },
+    stadiumName: "Saltmarsh Park",
+  },
+  {
+    name: "Brackenford United",
+    shortName: "Brackenford",
+    capacity: 31000,
+    colors: { primary: "#C8202F", secondary: "#FFFFFF" },
+    stadiumName: "Bracken Lane",
+  },
+  {
+    name: "Ironbridge Forge",
+    shortName: "Ironbridge",
+    capacity: 30000,
+    colors: { primary: "#2B2B2B", secondary: "#F2A900" },
+    stadiumName: "The Foundry",
+  },
+  {
+    name: "Elmstead Park",
+    shortName: "Elmstead",
+    capacity: 28000,
+    colors: { primary: "#F2C230", secondary: "#1F6B3A" },
+    stadiumName: "Elmstead Common",
+  },
+  {
+    name: "Northgate Celtic",
+    shortName: "Northgate",
+    capacity: 27500,
+    colors: { primary: "#1E8C4E", secondary: "#FFFFFF" },
+    stadiumName: "Northgate Road",
+  },
+  {
+    name: "Hollowbrook FC",
+    shortName: "Hollowbrook",
+    capacity: 26000,
+    colors: { primary: "#1A8A8A", secondary: "#FFFFFF" },
+    stadiumName: "The Hollow",
+  },
+  {
+    name: "Castlereach City",
+    shortName: "Castlereach",
+    capacity: 25500,
+    colors: { primary: "#7B1F2B", secondary: "#FFFFFF" },
+    stadiumName: "Castle Mound",
+  },
+  {
+    name: "Duncliffe Athletic",
+    shortName: "Duncliffe",
+    capacity: 24000,
+    colors: { primary: "#B3202A", secondary: "#1A1A1A" },
+    stadiumName: "Cliff Top",
+  },
+  {
+    name: "Fernley Vale",
+    shortName: "Fernley",
+    capacity: 21000,
+    colors: { primary: "#6BA539", secondary: "#1C2B4A" },
+    stadiumName: "Valley Road",
+  },
+  {
+    name: "Tidewater Town",
+    shortName: "Tidewater",
+    capacity: 20000,
+    colors: { primary: "#2E7D5B", secondary: "#F0C93A" },
+    stadiumName: "Tidewater Meadow",
+  },
+  {
+    name: "Greystone Rangers",
+    shortName: "Greystone",
+    capacity: 18500,
+    colors: { primary: "#5E6B78", secondary: "#C8202F" },
+    stadiumName: "The Quarry End",
+  },
+  {
+    name: "Millbourne Orient",
+    shortName: "Millbourne",
+    capacity: 16000,
+    colors: { primary: "#D9822B", secondary: "#1C2B4A" },
+    stadiumName: "Millbourne Road",
+  },
+  {
+    name: "Westcote Borough",
+    shortName: "Westcote",
+    capacity: 12500,
+    colors: { primary: "#7A263A", secondary: "#E0B13A" },
+    stadiumName: "The Borough Ground",
+  },
 ];
 
 /** Squad template: positions and counts (26 players). */
@@ -350,6 +480,9 @@ export function generateFictionalFacts(seed: string, startDate = "2025-08-16"): 
       shortName: c.shortName,
       stadiumCapacity: c.capacity,
       formationId: null,
+      // Identity facts for the interface: kit colours and the ground's name.
+      colors: { ...c.colors },
+      stadiumName: c.stadiumName,
     });
     const clubRng = rngFor(seed, "fictional-club", clubId);
     const factor =

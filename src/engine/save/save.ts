@@ -18,6 +18,7 @@ import { FORMATION_IDS } from "../tactics/formations.ts";
 import { ROLE_IDS } from "../tactics/roles.ts";
 import { STYLE_IDS } from "../tactics/styles.ts";
 import { SAVE_VERSION } from "../game/setup.ts";
+import { generatedColors, generatedStadiumName } from "../identity/clubIdentity.ts";
 
 export const SAVE_FORMAT = "terrace-save";
 export const MAX_SAVE_BYTES = 25 * 1024 * 1024;
@@ -111,6 +112,11 @@ const club = z.object({
   tier: z.enum(TIERS),
   reputation: num,
   stadiumCapacity: num,
+  stadiumName: str(80),
+  colors: z.object({
+    primary: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+    secondary: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+  }),
   squadValue: num,
   finance: z.looseObject({
     balance: num,
@@ -173,7 +179,22 @@ export function checksum(text: string): string {
 export const MIGRATIONS: Record<
   number,
   (state: Record<string, unknown>) => Record<string, unknown>
-> = {};
+> = {
+  /**
+   * Version 1 → 2: clubs gained kit colours and a stadium name for the redesigned interface.
+   * Old saves get the same generated values a new career would use for a club without facts.
+   */
+  1: (state) => {
+    // Clubs are stored as an object keyed by club id.
+    const clubs = (state.clubs ?? {}) as Record<string, Record<string, unknown>>;
+    for (const [id, club] of Object.entries(clubs)) {
+      // Only fill what is missing, so a partially upgraded save is never overwritten.
+      club.colors ??= generatedColors(id);
+      club.stadiumName ??= generatedStadiumName(id, String(club.shortName ?? club.name ?? "Club"));
+    }
+    return state;
+  },
+};
 
 export function migrate(raw: Record<string, unknown>): Record<string, unknown> {
   let state = raw;
