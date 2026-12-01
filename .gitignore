@@ -1,0 +1,28 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local-only real-player data (never commit: see docs/PRODUCT.md section 8)
+data-local/
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+
+# Secrets - never commit
+.env
+.env.local
+.env.*.local
+.env.production
+*.pem
+*.key
+
+# Logs, OS, editor
+npm-debug.log*
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
