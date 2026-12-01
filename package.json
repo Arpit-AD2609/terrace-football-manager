@@ -2,7 +2,7 @@
   "name": "terrace",
   "version": "0.1.0",
   "private": true,
-  "description": "Retro, offline football management career game with a teletext-style interface.",
+  "description": "A local-first football management simulator featuring tactical decisions, squad management, league simulation and live match commentary.",
   "type": "module",
   "engines": {
     "node": ">=26"

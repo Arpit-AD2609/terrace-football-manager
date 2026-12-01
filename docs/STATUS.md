@@ -10,7 +10,7 @@
 
 Known R1 limitations: Inbox, Tactics, Training, Matches, Club, You, New career, Match centre and Season review use the compatibility styles until R3/R4. Some of their spacing (aligned columns of text) looks plainer than the rebuilt screens.
 
-Last updated: 2026-12-01.
+Last updated: 2026-12-01 (v0.1.0). Session history and how to resume: [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
 ## Milestone M1 (one season): implemented
 

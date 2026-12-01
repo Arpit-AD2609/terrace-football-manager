@@ -1,9 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const shot = (page: Page, name: string) =>
-  process.env.SHOTS
-    ? page.screenshot({ path: `test-results/shots/${name}.png`, fullPage: true })
-    : Promise.resolve();
+// Screenshots for reviewing the look: SHOTS=1 (screen-sized) or SHOTS=full (whole page).
+// The short wait lets bars and count-up numbers finish animating first.
+const shot = async (page: Page, name: string) => {
+  if (!process.env.SHOTS) return;
+  await page.waitForTimeout(900);
+  await page.screenshot({
+    path: `test-results/shots/${name}.png`,
+    fullPage: process.env.SHOTS === "full",
+  });
+};
 
 /** Answers every pending inbox decision with its first option. */
 async function answerDecisions(page: Page) {
