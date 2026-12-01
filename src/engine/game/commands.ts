@@ -16,6 +16,7 @@ import { talkToPlayer, TALK_COOLDOWN_WEEKS, type TalkTopic } from "../people/mor
 import {
   completeMatchday,
   preMatchIssues,
+  repairUserLineup,
   runTrainingAndEvents,
   squadOf,
   userClub,
@@ -150,6 +151,7 @@ export function answerEvent(state: GameState, eventId: string, choiceId: string)
   if (!event) return { ok: false, error: "That decision is no longer pending." };
   const res = resolveWithChoice(next, event, choiceId, true);
   if (!res.ok) return { ok: false, error: res.error };
+  repairUserLineup(next);
   const item = next.inbox.find((i) => i.eventId === eventId);
   if (item) {
     item.chosen = choiceId;

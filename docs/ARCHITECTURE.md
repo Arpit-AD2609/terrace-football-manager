@@ -1,6 +1,6 @@
 # Terrace: architecture (draft)
 
-Status: **draft for approval** (2026-12-01). Implements [PRODUCT.md](PRODUCT.md) revision 3. Formulas here are _starting points_; final constants are tuned with the simulation harness (section 11) and recorded in the code next to each constant.
+Status: **approved; M1 implemented** (2026-12-01). Implements [PRODUCT.md](PRODUCT.md) revision 3. Constants are tuned with the simulation harness (section 11) and recorded in the code next to each constant. Section 16 lists where the implementation differs from the original draft.
 
 ## 1. Overview
 
@@ -225,7 +225,7 @@ Everything the game needs is inside `GameState`. The data pack is used only to c
 ### 5.2 Facts → attributes (engine/ratings)
 
 1. **Ability level** `A` (1–200 scale, shown to the user as an overall 1–100):
-   `A = 60 + 110 · pct(log(marketValue))` where `pct` is the percentile among all players in the pack, adjusted by age (value overrates teenagers' current ability: `−8` at 18, `0` from 23 to 29, `+4` from 32, since veterans' value underrates ability) and lightly by previous-season minutes share (`±6`).
+   `A = 125 + 36 · log10(marketValue / €20m)` (an **absolute** scale: €1m → 78, €5m → 103, €20m → 125, €100m → 150), adjusted by age (value overrates teenagers' current ability: `−8` at 18, `0` from 23 to 29, `+4` from 32, since veterans' value underrates ability) and lightly by previous-season minutes (`±6`). The first draft used a percentile within the pack, which stretched every league from worst to best and made the bottom club far too weak (9 points a season in calibration).
 2. **Position template:** each sub-position has an attribute profile (offsets from the mean). For example, CB: tackling +4, marking +4, heading +4, strength +3, finishing −5, dribbling −3.
 3. **Attributes:** `attr = clamp(1, 20, base(A) + template[pos][attr] + noise + nudges)`, where `base(A)` maps A to a mean (A 60 → 7, A 170 → 15), `noise ~ N(0, 1.4)` is seeded per player and attribute, and the nudges are:
    - goals per 90 → finishing, offTheBall;
@@ -398,12 +398,12 @@ type Effect = { kind: 'morale' | 'condition' | 'unavailable' | 'perfModifier' | 
 
 ## 11. Testing and verification
 
-| Layer   | What                                                                                                                                                                                                                 | Tool                                                      |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Unit    | RNG determinism, CSV parser, fixtures, table/tiebreakers, ratings mapping, role ratings, match invariants (stats match events), training, morale bounds, event policy (sensitive/neutral), finance rules, migrations | Vitest                                                    |
-| Harness | 1,000-season runs with every metric from PRODUCT section 6 (goals/game, H/D/A split, 0-0 share, favourite title %, relegation, cards, injuries, manager-attribute effect, finance rule breaches)                     | `node tools/harness` (CI runs a 100-season smoke version) |
-| E2E     | New career → set tactics → train → answer event → play live match with a substitution → table → save → reload → export/import                                                                                        | Playwright, fictional pack                                |
-| Static  | `tsc --noEmit`, ESLint (including a rule forbidding DOM/React imports in `src/engine`), Prettier                                                                                                                     | npm scripts                                               |
+| Layer   | What                                                                                                                                                                                                                                | Tool                                                                                                      |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Unit    | RNG determinism, CSV parser, fixtures, table/tiebreakers, ratings mapping, role ratings, match invariants (stats match events), training, morale bounds, event policy (sensitive/neutral), finance rules, migrations                | Vitest                                                                                                    |
+| Harness | Full-pipeline season runs with every metric from PRODUCT section 6 (goals/game, H/D/A split, 0-0 share, favourite title %, relegation, cards, injuries, events, manager-attribute effect, finance rule breaches); exits 1 on a miss | `npm run harness -- <pack> <seasons>` (CI runs a 4-season smoke; per-season percentages need 10+ seasons) |
+| E2E     | New career → set tactics → train → answer event → play live match with a substitution → table → save → reload → export/import                                                                                                       | Playwright, fictional pack                                                                                |
+| Static  | `tsc --noEmit`, ESLint (including a rule forbidding DOM/React imports in `src/engine`), Prettier                                                                                                                                    | npm scripts                                                                                               |
 
 ## 12. Performance budget
 
@@ -422,18 +422,21 @@ type Effect = { kind: 'morale' | 'condition' | 'unavailable' | 'perfModifier' | 
 
 ## 14. Decision log
 
-| #   | Decision                                            | Reason                                                               |
-| --- | --------------------------------------------------- | -------------------------------------------------------------------- |
-| D1  | Browser-only SPA, no backend                        | Single-player, offline, free hosting; engine stays portable          |
-| D2  | Pure TS engine isolated from UI                     | Testable, harness-friendly, reusable on a server later               |
-| D3  | TypeScript 6.0.x                                    | typescript-eslint does not support TS ≥ 6.1 yet                      |
-| D4  | Data pack built from "facts" via one ratings model  | Real and fictional packs are consistent; licensing-safe              |
-| D5  | Seeded per-purpose RNG streams                      | Reproducible matches, order-independent sims, reliable tests         |
-| D6  | Minute-stepper match engine with structured events  | Supports live play, in-match changes and truthful commentary         |
-| D7  | Manager attributes only via `managerMods` with caps | Enforces "skill beats luck" and makes it testable                    |
-| D8  | IndexedDB + versioned saves with migrations         | Saves outgrow localStorage; milestones must not break saves          |
-| D9  | No state/router/CSS/CSV libraries                   | Few dependencies; small and readable                                 |
-| D10 | Real fixture calendar not imported                  | Generated schedule is simpler and works for future fictional seasons |
+| #   | Decision                                                 | Reason                                                                                                   |
+| --- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| D1  | Browser-only SPA, no backend                             | Single-player, offline, free hosting; engine stays portable                                              |
+| D2  | Pure TS engine isolated from UI                          | Testable, harness-friendly, reusable on a server later                                                   |
+| D3  | TypeScript 6.0.x                                         | typescript-eslint does not support TS ≥ 6.1 yet                                                          |
+| D4  | Data pack built from "facts" via one ratings model       | Real and fictional packs are consistent; licensing-safe                                                  |
+| D5  | Seeded per-purpose RNG streams                           | Reproducible matches, order-independent sims, reliable tests                                             |
+| D6  | Minute-stepper match engine with structured events       | Supports live play, in-match changes and truthful commentary                                             |
+| D7  | Manager attributes only via `managerMods` with caps      | Enforces "skill beats luck" and makes it testable                                                        |
+| D8  | IndexedDB + versioned saves with migrations              | Saves outgrow localStorage; milestones must not break saves                                              |
+| D9  | No state/router/CSS/CSV libraries                        | Few dependencies; small and readable                                                                     |
+| D10 | Real fixture calendar not imported                       | Generated schedule is simpler and works for future fictional seasons                                     |
+| D11 | Absolute market-value scale for ability                  | Comparable across packs and leagues (needed for the M2 second division); fixed the over-stretched spread |
+| D12 | Overall rating subtracts each position's template bonus  | Otherwise strikers and centre-backs always out-rate midfielders of the same level                        |
+| D13 | Staff repair the line-up when players become unavailable | Events and training injuries happen after team selection; the user is told every change                  |
 
 ## 15. M1 build order
 
@@ -447,3 +450,20 @@ type Effect = { kind: 'morale' | 'condition' | 'unavailable' | 'perfModifier' | 
 8. Week pipeline and commands; saves (IndexedDB, export/import, versioning).
 9. UI screens (after the stage 4 UI/UX plan), live match with commentary.
 10. E2E tests, harness at full size, docs (README, STATUS), polish.
+
+## 16. Implementation notes (M1)
+
+Where the build differs from, or adds to, the draft above:
+
+- **Ratings:** absolute value scale (D11) and position-neutral overall (D12). `overall = (best role score − template bonus) × 5 + 15`.
+- **AI selection:** auto-pick judges each candidate in his _best_ role for the slot when no roles are fixed. Using the formation's default roles handicapped some clubs (e.g. a poacher played as a pressing forward).
+- **Match engine additions found during calibration:**
+  - Counter-attacks after the _opponent's_ failed attack (fast, deep sides break into the space left behind). Without this, Counter-attack was 0.3 points per game worse than Possession.
+  - Deep defensive lines add defensive weight (Low block was all cost and no gain).
+  - Booked players are more careful, so second yellows are rarer.
+  - Level games get cagey after 75 minutes; leaders sit back. This produced a realistic draw rate.
+  - Possession exponent lowered from 2.4 to 1.8, so midfield control matters without making possession free.
+- **Calibrated results (full pipeline, real 2025/26 pack, 12 seasons):** 2.79 goals per game, 44.4 / 24.3 / 31.3 % home/draw/away, 5.6 % 0-0, 0.13 reds per game, manager attributes 20 vs 5 worth about 8 points a season.
+- **Line-up repair (D13):** runs after training, events and decisions, with an inbox note.
+- **Fonts:** Bedstead (public domain/CC0, bundled `.otf`) and Atkinson Hyperlegible Mono (`@fontsource`). The VT323 fallback was not needed.
+- **Live match state** is kept in memory only. Reloading mid-match restarts that match from kick-off (see STATUS.md).

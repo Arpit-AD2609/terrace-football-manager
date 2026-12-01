@@ -1,6 +1,6 @@
 # Terrace: product specification
 
-> "Terrace" is a working title. Status: **draft for approval**, revision 3 (2026-12-01).
+> "Terrace" is a working title. Status: **approved**, revision 3 (2026-12-01). M1 implemented; see [STATUS.md](STATUS.md).
 >
 > - Revision 2 added position-specific attributes, roles, team playstyles, training, personality, morale, fitness, injuries and random events.
 > - Revision 3 adds club finances, a multi-season career, the manager profile (questionnaire, hidden potential, attributes, skill tree), reputation and the job market, transfers, and a fictional second division. Work is split into three playable milestones (section 4).

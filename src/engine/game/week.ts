@@ -21,7 +21,7 @@ import { trainClub } from "../training/training.ts";
 import { rollClubEvent } from "../events/engine.ts";
 import { assignStatuses, weeklyMorale } from "../people/morale.ts";
 import { rollInjury, injuryLabel } from "../people/injuries.ts";
-import { autoPick, validateLineup } from "../tactics/selection.ts";
+import { autoPick, repairLineup, validateLineup } from "../tactics/selection.ts";
 import { teamFamiliarity } from "../tactics/familiarity.ts";
 import { quickSim } from "../match/engine.ts";
 import type { MatchInput, MatchOutcome, MatchSideInput } from "../match/types.ts";
@@ -132,7 +132,24 @@ export function runTrainingAndEvents(state: GameState): void {
     club.tactics = { ...club.tactics, ...pick };
   }
 
+  repairUserLineup(state);
   state.stage = "preMatch";
+}
+
+/** Swaps unavailable players out of the user's selection and reports it in the inbox. */
+export function repairUserLineup(state: GameState): void {
+  const club = userClub(state);
+  const { tactics, changes } = repairLineup(club.tactics, squadOf(state, club.id));
+  if (changes.length === 0) return;
+  club.tactics = tactics;
+  inbox(state, {
+    kind: "news",
+    title: "Team sheet updated by your staff",
+    body: [
+      "Some of your selected players are unavailable, so the staff adjusted the team:",
+      ...changes,
+    ],
+  });
 }
 
 /** Reasons the user's match can't start yet (empty when ready). */

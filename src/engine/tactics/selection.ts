@@ -204,3 +204,76 @@ export function slotFit(p: Player, formationId: FormationId, slotIndex: number):
   const slot = FORMATIONS[formationId].slots[slotIndex];
   return slot ? positionFit(p, slot.position) : 0;
 }
+
+/**
+ * Replaces players who have become unavailable (injury, illness, suspension, leave) with the best
+ * available alternative for the same slot and role, and cleans up the bench. Returns the changes
+ * as readable lines so the user is always told what the staff did.
+ */
+export function repairLineup(
+  tactics: TeamTactics,
+  squad: readonly Player[],
+): { tactics: TeamTactics; changes: string[] } {
+  const byId = new Map(squad.map((p) => [p.id, p]));
+  const formation = FORMATIONS[tactics.formationId];
+  const changes: string[] = [];
+  const lineup = tactics.lineup.map((l) => ({ ...l }));
+  let subs = tactics.subs.filter((id) => {
+    const p = byId.get(id);
+    if (p && isAvailable(p)) return true;
+    if (p)
+      changes.push(
+        `${p.shortName} left the bench (${(unavailableReason(p) ?? "unavailable").toLowerCase()}).`,
+      );
+    return false;
+  });
+  const used = () => new Set([...lineup.map((l) => l.playerId), ...subs]);
+
+  lineup.forEach((entry, i) => {
+    const current = entry.playerId ? byId.get(entry.playerId) : undefined;
+    if (current && isAvailable(current)) return;
+    const slot = formation.slots[i]!;
+    const taken = used();
+    let best: Player | null = null;
+    let bestScore = -1;
+    for (const p of squad) {
+      if (!isAvailable(p) || (taken.has(p.id) && !subs.includes(p.id))) continue;
+      if (slot.position === "GK" ? p.naturalPosition !== "GK" : p.naturalPosition === "GK")
+        continue;
+      const score = roleRating(p, entry.roleId, slot.position);
+      if (score > bestScore) {
+        best = p;
+        bestScore = score;
+      }
+    }
+    if (best) {
+      subs = subs.filter((id) => id !== best.id);
+      changes.push(
+        current
+          ? `${best.shortName} replaces ${current.shortName} at ${slot.position} (${(unavailableReason(current) ?? "unavailable").toLowerCase()}).`
+          : `${best.shortName} fills the empty ${slot.position} slot.`,
+      );
+      entry.playerId = best.id;
+    }
+  });
+
+  // Top the bench back up, keeping a goalkeeper on it if possible.
+  const taken = used();
+  const spare = squad.filter((p) => isAvailable(p) && !taken.has(p.id));
+  if (!subs.some((id) => byId.get(id)?.naturalPosition === "GK")) {
+    const gk = spare.find((p) => p.naturalPosition === "GK");
+    if (gk && subs.length < MAX_SUBS) {
+      subs.push(gk.id);
+      changes.push(`${gk.shortName} joins the bench.`);
+    }
+  }
+  const outfield = spare
+    .filter((p) => p.naturalPosition !== "GK" && !subs.includes(p.id))
+    .sort((a, b) => bestAnyRole(b) - bestAnyRole(a));
+  for (const p of outfield) {
+    if (subs.length >= MAX_SUBS || changes.length === 0) break;
+    subs.push(p.id);
+    changes.push(`${p.shortName} joins the bench.`);
+  }
+  return { tactics: { ...tactics, lineup, subs }, changes };
+}

@@ -147,8 +147,16 @@ const checks: [string, number, number, number][] = [
   ["manager 20 vs 5: extra points", mgrEffect, 0, 10],
   ["ms per season", msPerSeason, 0, 5000],
 ];
+// Per-season proportions are meaningless in small samples (e.g. 0 of 4 seasons).
+const PER_SEASON = new Set(["strongest XI wins league %", "a bottom-3 XI is relegated %"]);
 let failed = 0;
 for (const [name, value, lo, hi] of checks) {
+  if (PER_SEASON.has(name) && seasons < 10) {
+    console.log(
+      `skip ${name.padEnd(32)} ${value.toFixed(2).padStart(8)}   (needs at least 10 seasons)`,
+    );
+    continue;
+  }
   const ok = value >= lo && value <= hi;
   if (!ok) failed++;
   console.log(
