@@ -7,6 +7,9 @@ coverage/
 # Local-only real-player data (never commit: see docs/PRODUCT.md section 8)
 data-local/
 
+# Your private images (real crests, player and stadium photos): never commit or publish
+private-assets/
+
 # Playwright
 playwright-report/
 test-results/
