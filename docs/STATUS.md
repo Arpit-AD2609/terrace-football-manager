@@ -20,13 +20,13 @@ Last updated: 2026-12-01.
 
 ### Verification (2026-12-01)
 
-| Check                                                      | Result                                                                                                                                                                                                       |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Lint, format, type check (app and tools), production build | Pass                                                                                                                                                                                                         |
-| Unit tests                                                 | 43 pass (engine, events policy, saves, selection, a full 38-week season)                                                                                                                                     |
-| E2E (Playwright, Chromium)                                 | 2 tests pass, 6/6 repeated runs: new career by keyboard, week one, live match, results, reload restores the autosave; invalid save rejected                                                                  |
-| Simulation harness, real pack, 12 seasons                  | All targets met: 2.79 goals per game, 44.4 / 24.3 / 31.3 % H/D/A, 5.6 % 0-0, 0.13 reds per game, strongest XI wins 25 %, a bottom-3 XI relegated 100 %, 8.1 injuries per club, manager 20 vs 5 = +8.2 points |
-| Simulation harness, fictional pack, 12 seasons             | All targets met                                                                                                                                                                                              |
+| Check                                                      | Result                                                                                                                                                                                                                 |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lint, format, type check (app and tools), production build | Pass                                                                                                                                                                                                                   |
+| Unit tests                                                 | 43 pass (engine, events policy, saves, selection, a full 38-week season)                                                                                                                                               |
+| E2E (Playwright, Chromium)                                 | 2 tests pass, 6/6 repeated runs: new career by keyboard, week one, live match, results, reload restores the autosave; invalid save rejected                                                                            |
+| Simulation harness, real pack, 20 seasons                  | All targets met: 2.78 goals per game, 44.7 / 24.4 / 30.9 % H/D/A, 6.0 % 0-0, 0.13 reds per game, strongest XI wins 35 %, a bottom-3 XI relegated 100 %, 8.2 injuries per club, manager 20 vs 5 = +8.5 points           |
+| Simulation harness, fictional pack, 20 seasons             | All met except one: the strongest XI wins the league only 15 % of the time (target 25–60 %, which PRODUCT §6 sets for the real pack). The fictional league's top clubs are closer in strength, so titles are more open |
 
 **Not verified:**
 
@@ -41,7 +41,7 @@ Last updated: 2026-12-01.
 - The transfer budget is shown, but transfers arrive in M2.
 - Fixtures are generated (circle method), not the real 2025/26 calendar.
 - Real-player attributes are generated game ratings, not real assessments.
-- In small samples (under ~10 seasons) the favourite can win the title less often than the 25 % target; it sits at the lower edge in 12-season runs.
+- In the fictional league the favourite wins the title less often (15 %) than in the real one (35 %), because its top clubs are closer in strength. A steeper top end in the fictional generator would fix this.
 - The layout is desktop-first. Tablets work; phones are readable but not optimised.
 - No deployment set up yet (local only). No licence chosen for the code yet.
 
