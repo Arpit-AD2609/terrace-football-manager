@@ -1,0 +1,82 @@
+/*
+ * Floodlights design tokens: every colour, size and timing in the interface comes from here.
+ *
+ * Why tokens: components never hard-code colours. Change a token and the whole game follows,
+ * and club colours (set at runtime by applyClubTheme in ui/theme/clubTheme.ts) can tint the
+ * interface by overriding just three variables: --club, --club-ink and --club-line.
+ */
+
+/* Fonts are bundled locally (no network): Barlow for text, Barlow Condensed for headings and
+   numbers, Bedstead only for the retro vidiprinter. */
+@font-face {
+  font-family: "Bedstead";
+  src: url("../assets/fonts/bedstead.otf") format("opentype");
+  font-display: swap;
+}
+
+:root {
+  /* --- Surfaces: a warm blue-charcoal night, never pure black --- */
+  --night: #0f1820; /* page background */
+  --stand: #16232e; /* cards and panels */
+  --terrace: #1e2f3d; /* raised elements, hover */
+  --rail: #121e28; /* sidebar */
+  --line: #223444; /* borders between things */
+  --line-strong: #2a3d52; /* borders that need to be seen */
+
+  /* --- Text --- */
+  --chalk: #eef2ee; /* main text (16:1 on --night) */
+  --mist: #93a4b3; /* secondary text (6.6:1 on --night) */
+  --fog: #c9d3db; /* text between the two */
+
+  /* --- Meaning colours (always paired with a word or icon, never colour alone) --- */
+  --turf: #2fb36b; /* good: wins, available, improving */
+  --turf-soft: #1f3b2c; /* background for good pills */
+  --turf-text: #7fe3aa; /* good text on the soft background */
+  --floodlight: #f4c04e; /* the one call to action, decisions, highlights */
+  --floodlight-hover: #ffd77e;
+  --floodlight-soft: #3a2a12;
+  --card-red: #e5484d; /* bad: losses, injuries, red cards */
+  --card-red-soft: #3b1e22;
+  --card-red-text: #ff9ea1;
+  --violet-text: #b7a7f0; /* tactical changes, substitutions */
+
+  /* --- Club accent (defaults; replaced per club at runtime) --- */
+  --club: #7a263a; /* club primary colour, used for fills */
+  --club-ink: #ffffff; /* readable text on top of --club */
+  --club-line: #e0b13a; /* a club colour that is visible as a line on dark backgrounds */
+
+  /* --- Type --- */
+  --font-text: "Barlow", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-retro: "Bedstead", "Courier New", monospace;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+  --text-2xl: 40px;
+  --text-3xl: 64px;
+
+  /* --- Space (a 4px grid) and shape --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-lift: 0 10px 30px rgba(0, 0, 0, 0.35);
+
+  /* --- Motion: short and calm; all switched off for reduced motion (base.css) --- */
+  --fast: 120ms;
+  --medium: 220ms;
+  --slow: 700ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Dark interface: native controls (scrollbars, selects) follow it. */
+  color-scheme: dark;
+}

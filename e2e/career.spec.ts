@@ -112,7 +112,7 @@ test("new career → first week → live match → results → reload restores p
   await expect(page.getByRole("button", { name: /Autosave.*Pat Keeper.*week 2/ })).toBeVisible();
   await page.keyboard.press("F4");
   await expect(page.getByRole("heading", { level: 1, name: clubName })).toBeVisible();
-  await expect(page.getByText("Wk 2")).toBeVisible();
+  await expect(page.getByText(/Week 2 ·/)).toBeVisible();
 });
 
 test("invalid save files are rejected without changing anything", async ({ page }) => {

@@ -1,4 +1,7 @@
 import { Component, useEffect, type ReactNode } from "react";
+import { AppShell } from "./app/AppShell.tsx";
+import { applyClubTheme } from "./theme/clubTheme.ts";
+import { loadPrivateAssets } from "./assets/privateAssets.ts";
 import { useGlobalKeys } from "./components/keys.ts";
 import { go, setGame, useStore } from "./store/store.ts";
 import { PAGE_EXISTS } from "./pages.ts";
@@ -69,23 +72,23 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
   }
   override render() {
     if (!this.state.error) return this.props.children;
+    // A friendly error page on the stage layout, with a way back to safety.
     return (
-      <div className="frame">
-        <div className="header">
-          <span className="pageno">P999</span>
-          <span className="service">Terrace</span>
-        </div>
-        <div className="band" />
-        <h1 className="title">Something went wrong</h1>
-        <main>
-          <p className="c-red">! {this.state.error.message}</p>
-          <p className="prose">
+      <div className="stage">
+        <div className="stage__inner">
+          <p className="eyebrow">Something went wrong</p>
+          <h1 className="page-head__title">That screen couldn't be shown</h1>
+          <p style={{ color: "var(--card-red-text)", margin: "16px 0" }}>
+            {this.state.error.message}
+          </p>
+          <p style={{ marginBottom: 24 }}>
             Your last autosave is safe. Return to the title screen and continue from there.
           </p>
           <button
             type="button"
-            className="btn primary"
+            className="ui-btn ui-btn--primary"
             onClick={() => {
+              // Leave the broken career screen and clear the error.
               setGame(null);
               go(1);
               this.setState({ error: null });
@@ -93,32 +96,50 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
           >
             Back to the title screen
           </button>
-        </main>
+        </div>
       </div>
     );
   }
 }
 
 export function App() {
+  // Global keyboard shortcuts (page numbers, Esc, F1–F4) work on every screen.
   useGlobalKeys();
+  // Which page to show, and the current career (null on the title screen).
   const route = useStore((s) => s.route);
   const game = useStore((s) => s.game);
-  const calm = useStore((s) => s.calm);
+  // In-game pages (100 and up, plus the index while a career is loaded) need a career.
   const needsGame = route.page >= 100;
+  // The club's kit colours, used to tint the whole interface.
+  const colors = game ? game.clubs[game.manager.clubId]?.colors : null;
 
+  // Look for your private crests and photos once, when the app starts.
   useEffect(() => {
-    document.documentElement.classList.toggle("calm", calm);
-  }, [calm]);
+    void loadPrivateAssets();
+  }, []);
 
+  // Re-tint the interface whenever the club changes (or reset it on the title screen).
+  useEffect(() => {
+    applyClubTheme(colors ?? null);
+  }, [colors]);
+
+  // Fall back to the title screen for pages that don't exist or need a career we don't have.
   const page =
     needsGame && !game
       ? 1
       : PAGE_EXISTS(route.page) || route.page === 2 || route.page === 111 || route.page === 299
         ? route.page
         : 1;
-  return (
+
+  // The screen itself, protected so a rendering error shows a friendly page, not a blank one.
+  const screen = (
     <ErrorBoundary key={page}>
       <Screen page={page} />
     </ErrorBoundary>
   );
+
+  // In a career, every screen (including the index, page 0) sits inside the app shell.
+  if (game && (page >= 100 || page === 0)) return <AppShell>{screen}</AppShell>;
+  // Title and new-career screens use the full-screen stage instead.
+  return screen;
 }

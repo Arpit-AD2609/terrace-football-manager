@@ -1,0 +1,304 @@
+/*
+ * Compatibility layer for screens that haven't been rebuilt yet (Inbox, Tactics, Training,
+ * Matches, Club, You, New career, Match centre). It restyles their old class names with the new
+ * Floodlights tokens so every screen already looks consistent.
+ *
+ * Everything is scoped under `.legacy`, so these rules can never leak into rebuilt screens.
+ * This file shrinks phase by phase and is deleted at the end of R3.
+ */
+
+/* Old colour classes now map onto the new meaning colours. */
+.legacy .c-white {
+  color: var(--chalk);
+}
+.legacy .c-yellow {
+  color: var(--floodlight);
+}
+.legacy .c-cyan {
+  color: var(--fog);
+}
+.legacy .c-green {
+  color: var(--turf-text);
+}
+.legacy .c-red {
+  color: var(--card-red-text);
+}
+.legacy .c-magenta {
+  color: var(--floodlight);
+}
+.legacy .dim {
+  color: var(--mist);
+}
+
+/* Old layout helpers. */
+.legacy .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  align-items: center;
+}
+.legacy .cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-5);
+}
+@media (max-width: 900px) {
+  .legacy .cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.legacy .spacer {
+  height: var(--space-4);
+}
+.legacy p,
+.legacy .prose {
+  max-width: 70ch;
+  margin: 0 0 var(--space-3);
+}
+.legacy h2,
+.legacy h3 {
+  font-size: var(--text-lg);
+  margin: var(--space-5) 0 var(--space-2);
+  color: var(--chalk);
+}
+.legacy .plain {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Old text-style buttons become quiet rounded buttons. */
+.legacy .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--chalk);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--fast) ease;
+}
+.legacy .btn:hover:not(:disabled) {
+  background: var(--terrace);
+}
+.legacy .btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.legacy .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.legacy .btn.primary {
+  background: var(--floodlight);
+  color: #14202a;
+  font-weight: 700;
+}
+
+/* Inputs and selects. */
+.legacy input[type="text"],
+.legacy select {
+  min-height: 40px;
+  background: var(--terrace);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-3);
+}
+.legacy fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+}
+.legacy legend {
+  color: var(--mist);
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+.legacy label {
+  cursor: pointer;
+}
+
+/* Segmented choices (team instructions). */
+.legacy .scale {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.legacy .scale label {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--terrace);
+  color: var(--fog);
+  font-size: var(--text-sm);
+}
+.legacy .scale input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.legacy .scale label:has(input:checked) {
+  background: var(--floodlight);
+  color: #14202a;
+  font-weight: 600;
+}
+.legacy .scale label:has(input:focus-visible) {
+  outline: 2px solid var(--floodlight);
+  outline-offset: 2px;
+}
+
+/* Old data tables. */
+.legacy .table-wrap {
+  overflow-x: auto;
+  margin-bottom: var(--space-4);
+}
+.legacy table.data {
+  border-collapse: separate;
+  border-spacing: 0 2px;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.legacy table.data th,
+.legacy table.data td {
+  padding: 6px 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+.legacy table.data thead th {
+  color: var(--mist);
+  font-weight: 600;
+  font-size: var(--text-xs);
+}
+.legacy table.data th button {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.legacy table.data .num {
+  text-align: right;
+}
+.legacy table.data tbody tr[tabindex]:hover,
+.legacy table.data tbody tr[tabindex]:focus-visible,
+.legacy table.data tbody tr.selected,
+.legacy table.data tbody tr.mine {
+  background: var(--terrace);
+}
+.legacy table.data tbody tr.mine {
+  box-shadow: inset 3px 0 0 var(--club-line);
+}
+
+/* Old pitch on the tactics screen. */
+.legacy .pitch {
+  display: inline-grid;
+  grid-template-columns: repeat(5, 64px);
+  grid-template-rows: repeat(6, 44px);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: repeating-linear-gradient(90deg, #1f6b43 0 32px, #226f47 32px 64px);
+  border: 2px solid rgba(232, 243, 234, 0.6);
+}
+.legacy .pitch .slot {
+  justify-self: center;
+  align-self: center;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--club-line);
+  background: var(--club);
+  color: var(--club-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--fast) ease;
+}
+.legacy .pitch .slot:hover {
+  transform: scale(1.08);
+}
+.legacy .pitch .slot.selected {
+  background: var(--floodlight);
+  color: #14202a;
+  border-color: #fff;
+}
+.legacy .pitch .slot.warn {
+  border-color: var(--card-red);
+}
+
+/* Old match centre pieces. */
+.legacy .scoreboard {
+  text-align: center;
+  font-family: var(--font-display);
+  margin-bottom: var(--space-5);
+}
+.legacy .scoreboard .teams {
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+.legacy .scoreboard .score {
+  display: inline-block;
+  margin: 0 var(--space-3);
+  padding: 0 var(--space-4);
+  font-size: var(--text-2xl);
+  background: var(--stand);
+  border-radius: var(--radius-md);
+}
+.legacy .commentary {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+  max-height: 420px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.legacy .commentary li {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+}
+.legacy .commentary .min {
+  display: inline-block;
+  min-width: 6ch;
+  font-family: var(--font-display);
+  color: var(--mist);
+}
+.legacy .tone-goal {
+  background: var(--floodlight-soft);
+  color: var(--floodlight);
+  font-weight: 600;
+}
+.legacy .tone-card,
+.legacy .tone-injury {
+  color: var(--card-red-text);
+}
+.legacy .tone-tactic {
+  color: var(--violet-text);
+}
+.legacy .tone-chance {
+  color: var(--fog);
+}
+.legacy .goal-flash {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--club) 85%, transparent);
+  color: var(--club-ink);
+  font-family: var(--font-display);
+  text-align: center;
+  z-index: 40;
+  pointer-events: none;
+  animation: page-enter var(--medium) var(--ease-out);
+}
+.legacy .goal-flash .big {
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}

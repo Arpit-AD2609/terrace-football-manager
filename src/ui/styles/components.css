@@ -1,0 +1,356 @@
+/*
+ * Component styles. Class names follow `ui-<component>__<part>--<variant>` so it is always clear
+ * which component a rule belongs to, and rules never fight each other.
+ */
+
+/* --- Button --------------------------------------------------------------------------- */
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px; /* comfortable touch target */
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  background: var(--terrace);
+  color: var(--chalk);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  /* Smoothly animate colour changes and the press "squash". */
+  transition:
+    background var(--fast) ease,
+    transform var(--fast) ease,
+    box-shadow var(--fast) ease;
+}
+/* Hover: a little lighter. */
+.ui-btn:hover:not(:disabled) {
+  background: #243849;
+}
+/* Press: the button squashes slightly, which makes clicks feel physical. */
+.ui-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.ui-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* The one call to action on a screen (e.g. Continue). */
+.ui-btn--primary {
+  background: var(--floodlight);
+  border-color: var(--floodlight);
+  color: #14202a;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.03em;
+}
+.ui-btn--primary:hover:not(:disabled) {
+  background: var(--floodlight-hover);
+  /* A soft floodlight glow under the main button. */
+  box-shadow: 0 6px 20px rgba(244, 192, 78, 0.25);
+}
+.ui-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--fog);
+}
+.ui-btn--ghost:hover:not(:disabled) {
+  background: var(--terrace);
+  color: var(--chalk);
+}
+.ui-btn--danger {
+  color: var(--card-red-text);
+}
+.ui-btn__icon {
+  display: inline-flex;
+}
+
+/* --- Card ----------------------------------------------------------------------------- */
+.ui-card {
+  background: var(--stand);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0; /* lets long content scroll inside instead of stretching the grid */
+}
+/* Cards whose content (images, tables) should reach the edges. */
+.ui-card--flush {
+  padding: 0;
+  overflow: hidden;
+}
+.ui-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.ui-card--flush > .ui-card__head {
+  padding: var(--space-5) var(--space-5) 0;
+}
+/* Cards you can click lift slightly on hover. */
+.ui-card--link {
+  cursor: pointer;
+  transition:
+    transform var(--medium) var(--ease-out),
+    box-shadow var(--medium) var(--ease-out),
+    border-color var(--medium) ease;
+}
+.ui-card--link:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+  border-color: var(--line-strong);
+}
+
+/* --- Pill and form dots ---------------------------------------------------------------- */
+.ui-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--terrace);
+  color: var(--fog);
+}
+.ui-pill--good {
+  background: var(--turf-soft);
+  color: var(--turf-text);
+}
+.ui-pill--bad {
+  background: var(--card-red-soft);
+  color: var(--card-red-text);
+}
+.ui-pill--warn {
+  background: var(--floodlight-soft);
+  color: var(--floodlight);
+}
+.ui-pill--club {
+  background: var(--club);
+  color: var(--club-ink);
+}
+.ui-pill--info {
+  background: #1b2530;
+  color: var(--violet-text);
+}
+
+.ui-form {
+  display: inline-flex;
+  gap: 4px;
+}
+.ui-form__dot {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: #0f1820;
+}
+.ui-form__dot--W {
+  background: var(--turf);
+}
+.ui-form__dot--D {
+  background: var(--mist);
+}
+.ui-form__dot--L {
+  background: var(--card-red);
+}
+
+.ui-muted {
+  color: var(--mist);
+  font-size: var(--text-sm);
+}
+
+/* --- Meter and stat bars ---------------------------------------------------------------- */
+.ui-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.ui-meter__track {
+  position: relative;
+  flex: 1 1 80px;
+  min-width: 60px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+/* The fill grows from 0 to its value (see Meter.tsx). */
+.ui-meter__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width var(--slow) var(--ease-out);
+}
+.ui-meter__fill--good {
+  background: var(--turf);
+}
+.ui-meter__fill--warn {
+  background: var(--floodlight);
+}
+.ui-meter__fill--bad {
+  background: var(--card-red);
+}
+.ui-meter__fill--club {
+  background: var(--club-line);
+}
+.ui-meter__value {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 17px;
+  min-width: 4ch;
+  text-align: right;
+}
+
+.ui-statbar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ui-statbar__row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  align-items: baseline;
+}
+.ui-statbar__num {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+}
+.ui-statbar__num--right {
+  text-align: right;
+}
+.ui-statbar__label {
+  text-align: center;
+  color: var(--mist);
+  font-size: var(--text-sm);
+}
+.ui-statbar__track {
+  display: flex;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: #1d5c8c;
+}
+.ui-statbar__home {
+  display: block;
+  background: var(--club-line);
+  transition: width var(--slow) var(--ease-out);
+}
+.ui-statbar__away {
+  flex: 1;
+}
+
+/* --- Data table (squad, league) ------------------------------------------------------- */
+.ui-table-wrap {
+  overflow-x: auto; /* wide tables scroll inside their card on small screens */
+}
+.ui-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 2px;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.ui-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--mist);
+  font-size: var(--text-xs);
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+.ui-table th button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ui-table td {
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+.ui-table td.num,
+.ui-table th.num {
+  text-align: right;
+}
+.ui-table tbody tr {
+  transition: background var(--fast) ease;
+}
+/* Rows round their outer corners so the hover highlight looks like a pill. */
+.ui-table tbody td:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+.ui-table tbody td:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.ui-table tbody tr[tabindex]:hover,
+.ui-table tbody tr[tabindex]:focus-visible {
+  background: var(--terrace);
+  cursor: pointer;
+  outline: none;
+}
+/* Your club's row: tinted and marked with the club colour on the left. */
+.ui-table tbody tr.is-mine {
+  background: color-mix(in srgb, var(--club) 22%, transparent);
+}
+.ui-table tbody tr.is-mine td:first-child {
+  box-shadow: inset 3px 0 0 var(--club-line);
+}
+/* Relegation zone rows. */
+.ui-table tbody tr.is-danger td:first-child {
+  box-shadow: inset 3px 0 0 var(--card-red);
+}
+
+/* --- Toasts (messages after an action) ------------------------------------------------- */
+.ui-toasts {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  z-index: 50;
+  max-width: min(420px, calc(100vw - 32px));
+}
+.ui-toast {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  background: var(--terrace);
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--turf);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  box-shadow: var(--shadow-lift);
+  animation: toast-in var(--medium) var(--ease-out);
+  font-size: var(--text-sm);
+}
+.ui-toast--error {
+  border-left-color: var(--card-red);
+}
+.ui-toast__close {
+  margin-left: auto;
+  background: none;
+  border: 0;
+  color: var(--mist);
+  cursor: pointer;
+  min-width: 28px;
+  min-height: 28px;
+}
+
+/* The floodlights on the generated stadium art breathe very slowly. */
+.flood-glow {
+  animation: pulse 6s ease-in-out infinite;
+}

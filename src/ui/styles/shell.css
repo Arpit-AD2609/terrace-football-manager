@@ -1,0 +1,293 @@
+/*
+ * App shell layout: sidebar + main column (top bar, content, vidiprinter).
+ * On narrow screens the sidebar becomes a horizontal menu bar above the content.
+ */
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* --- Sidebar --------------------------------------------------------------------------- */
+.shell__nav {
+  flex: 0 0 248px;
+  background: var(--rail);
+  border-right: 1px solid var(--terrace);
+  padding: var(--space-5) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  /* The menu stays in view while the page scrolls. */
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+.shell__club {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--terrace);
+}
+.shell__club-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.shell__club-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-lg);
+  line-height: 1.1;
+}
+.shell__menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.shell__link {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--fog);
+  font-weight: 500;
+  font-size: 15px;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background var(--fast) ease,
+    color var(--fast) ease;
+}
+.shell__link:hover {
+  background: var(--terrace);
+  color: var(--chalk);
+}
+/* The current page: lit up, with a bar in the club's colour. */
+.shell__link.is-active {
+  background: var(--terrace);
+  color: var(--chalk);
+  box-shadow: inset 3px 0 0 var(--club-line);
+}
+.shell__badge {
+  margin-left: auto;
+}
+
+/* --- Main column ----------------------------------------------------------------------- */
+.shell__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.shell__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+  padding: var(--space-4) var(--space-8);
+  border-bottom: 1px solid var(--terrace);
+  /* A wash of the club colour from the left, fading into the night. */
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--club) 55%, transparent) 0,
+    transparent 280px
+  );
+}
+.shell__when {
+  display: flex;
+  flex-direction: column;
+}
+.shell__date {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+}
+.shell__next {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 4px 14px 4px 6px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--stand);
+  font-weight: 600;
+  cursor: pointer;
+}
+.shell__next:hover {
+  border-color: var(--line-strong);
+}
+.shell__board {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 200px;
+}
+.shell__continue {
+  margin-left: auto;
+}
+.shell__content {
+  flex: 1 1 auto;
+  padding: var(--space-6) var(--space-8) var(--space-8);
+  min-width: 0;
+}
+/* Pages fade and rise into place on navigation (see @keyframes page-enter). */
+.page-enter {
+  animation: page-enter var(--medium) var(--ease-out);
+}
+
+/* --- Vidiprinter ----------------------------------------------------------------------- */
+.vidi {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 8px var(--space-8);
+  background: #0b1218;
+  border-top: 1px solid var(--terrace);
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+}
+.vidi__tag {
+  flex: none;
+}
+.vidi__window {
+  overflow: hidden;
+  flex: 1 1 auto;
+  min-width: 0;
+  /* Fade the text in and out at the edges. */
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+.vidi__track {
+  display: inline-flex;
+  white-space: nowrap;
+  /* Slow, steady scroll; one full loop every 40 seconds. */
+  animation: ticker 40s linear infinite;
+}
+.vidi__text {
+  font-family: var(--font-retro);
+  font-size: 15px;
+  color: var(--fog);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  padding-right: var(--space-8);
+}
+/* Hovering pauses the ticker so you can read it. */
+.vidi:hover .vidi__track {
+  animation-play-state: paused;
+}
+
+/* --- Page header used by every screen ---------------------------------------------------- */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-6);
+}
+.page-head__title {
+  font-size: var(--text-2xl);
+}
+.page-head__actions {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* A 12-column grid for dashboards; cards say how many columns they span. */
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-5);
+  align-items: start;
+}
+.span-3 {
+  grid-column: span 3;
+}
+.span-4 {
+  grid-column: span 4;
+}
+.span-5 {
+  grid-column: span 5;
+}
+.span-6 {
+  grid-column: span 6;
+}
+.span-7 {
+  grid-column: span 7;
+}
+.span-8 {
+  grid-column: span 8;
+}
+.span-12 {
+  grid-column: span 12;
+}
+
+/* --- Small screens --------------------------------------------------------------------- */
+@media (max-width: 1100px) {
+  /* Dashboard cards go full width in two-column rows. */
+  .grid-12 > * {
+    grid-column: span 6;
+  }
+}
+@media (max-width: 900px) {
+  /* Sidebar becomes a horizontal menu at the top. */
+  .shell {
+    flex-direction: column;
+  }
+  .shell__nav {
+    position: static;
+    height: auto;
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    padding: var(--space-2);
+  }
+  .shell__club {
+    border: 0;
+    padding: 0 var(--space-2);
+  }
+  .shell__club-text {
+    display: none;
+  }
+  .shell__menu {
+    flex-direction: row;
+  }
+  .shell__link {
+    white-space: nowrap;
+  }
+  .shell__top,
+  .shell__content,
+  .vidi {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .grid-12 > * {
+    grid-column: 1 / -1;
+  }
+}
+
+/* --- Stage: full-screen layout for the title and new-career screens ----------------------- */
+.stage {
+  min-height: 100vh;
+  /* Floodlight glow from above onto the night background. */
+  background:
+    radial-gradient(70% 50% at 50% -10%, rgba(255, 236, 190, 0.12), transparent 70%), var(--night);
+  padding: var(--space-8) max(16px, env(safe-area-inset-right, 0px)) var(--space-8)
+    max(16px, env(safe-area-inset-left, 0px));
+}
+.stage__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+}

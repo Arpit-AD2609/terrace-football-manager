@@ -127,7 +127,19 @@ export function DataTable<T>({
   );
 }
 
-/** A teletext block bar: one block per point (1–20), with the number beside it. */
+/** Maps the old colour names used by legacy screens onto the new meaning colours. */
+const BAR_COLOUR: Record<string, string> = {
+  cyan: "var(--fog)",
+  yellow: "var(--floodlight)",
+  green: "var(--turf)",
+  red: "var(--card-red)",
+  white: "var(--chalk)",
+};
+
+/**
+ * An attribute bar (1–20 scale): the number, then a thin bar filled to value / max.
+ * Kept with its old props so screens not yet rebuilt keep working.
+ */
 export function BlockBar({
   value,
   max = 20,
@@ -139,24 +151,48 @@ export function BlockBar({
   colour?: string;
   highlight?: boolean;
 }) {
-  const n = Math.max(0, Math.min(max, Math.round(value)));
+  // How full the bar is, between 0% and 100%.
+  const pct = Math.max(0, Math.min(100, (value / max) * 100));
   return (
-    <span>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+      {/* The number, highlighted for key attributes. */}
       <span
-        className={`num c-${highlight ? "yellow" : "white"}`}
-        style={{ display: "inline-block", minWidth: "3ch", textAlign: "right" }}
+        className="num"
+        style={{
+          minWidth: "2.5ch",
+          textAlign: "right",
+          fontWeight: 600,
+          color: highlight ? "var(--floodlight)" : "var(--chalk)",
+        }}
       >
         {Math.floor(value)}
-      </span>{" "}
-      <span className={`blockbar c-${colour}`} aria-hidden="true">
-        {"█".repeat(n)}
-        <span className="dim">{"░".repeat(max - n)}</span>
+      </span>
+      {/* The bar itself is decoration: the number above already says it. */}
+      <span
+        aria-hidden="true"
+        style={{
+          width: 120,
+          height: 6,
+          borderRadius: 999,
+          background: "var(--line)",
+          overflow: "hidden",
+          display: "inline-block",
+        }}
+      >
+        <span
+          style={{
+            display: "block",
+            height: "100%",
+            width: `${pct}%`,
+            background: BAR_COLOUR[highlight ? "yellow" : colour] ?? "var(--fog)",
+          }}
+        />
       </span>
     </span>
   );
 }
 
-/** A percentage as ten blocks plus the number (familiarity, condition, fit). */
+/** A percentage bar (familiarity, condition, fit). Red below `warnBelow`. */
 export function PercentBar({
   value,
   colour = "green",
@@ -166,20 +202,34 @@ export function PercentBar({
   colour?: string;
   warnBelow?: number;
 }) {
+  // Round and keep within 0–100.
   const v = Math.max(0, Math.min(100, Math.round(value)));
-  const n = Math.round(v / 10);
+  // Turn red when the value is below the warning level.
   const c = warnBelow !== undefined && v < warnBelow ? "red" : colour;
   return (
-    <span>
-      <span
-        className="num c-cyan"
-        style={{ display: "inline-block", minWidth: "5ch", textAlign: "right" }}
-      >
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+      <span className="num" style={{ minWidth: "4.5ch", textAlign: "right" }}>
         {v}%
-      </span>{" "}
-      <span className={`blockbar c-${c}`} aria-hidden="true">
-        {"█".repeat(n)}
-        <span className="dim">{"░".repeat(10 - n)}</span>
+      </span>
+      <span
+        aria-hidden="true"
+        style={{
+          width: 100,
+          height: 6,
+          borderRadius: 999,
+          background: "var(--line)",
+          overflow: "hidden",
+          display: "inline-block",
+        }}
+      >
+        <span
+          style={{
+            display: "block",
+            height: "100%",
+            width: `${v}%`,
+            background: BAR_COLOUR[c] ?? "var(--turf)",
+          }}
+        />
       </span>
     </span>
   );
