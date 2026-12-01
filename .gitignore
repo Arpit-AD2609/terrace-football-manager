@@ -30,9 +30,9 @@ npm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 
-# Claude Code local files (personal settings and internal state)
-.claude/settings.local.json
-.claude/.cc-writes/
+# Local development configuration (kept private)
+CLAUDE.md
+.claude/
 
 # Exported save files and local data packs kept in the project folder by mistake
 terrace-*.json

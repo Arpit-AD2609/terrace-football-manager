@@ -1,10 +1,10 @@
 # Development log
 
-A running record of what was built, why, and where to pick up. Newest session first.
+A running record of what was built, why, and where to pick up. Newest entry first.
 
 ---
 
-## Session 1: 2026-12-01 (release v0.1.0)
+## 2026-12-01: release v0.1.0
 
 ### What was built
 
@@ -67,9 +67,9 @@ The planning stages came first; implementation started only once each was approv
 
 ---
 
-## Resuming development (next session)
+## Next steps
 
-### Tomorrow's priorities (in order)
+### Priorities (in order)
 
 1. **R2 Audio** (the agreed next phase, and a top priority):
    1. Research freely licensed instrumental tracks (CC0: FreePD, OpenGameArt CC0; CC BY: Kevin MacLeod/incompetech) and stadium sound effects (Freesound, CC0 filter).
@@ -91,28 +91,19 @@ The planning stages came first; implementation started only once each was approv
 | Store and saving                       | `src/ui/store/store.ts`, `src/ui/store/persistence.ts`                 |
 | Match events (for R4 crowd audio)      | `src/engine/match/types.ts` (`MatchEvent`), `src/ui/screens/Match.tsx` |
 
-### Commands to run at the start of a session
+### Commands to run before starting work
 
 ```bash
-cd ~/Projects/project-builds/flagship-projects/terrace
 git status && git log --oneline | head -5   # confirm a clean tree and the latest commit
 npm ci                                       # if dependencies changed
-npm run check                                # lint, types, tests, build
+npm run check                                # lint, format, types, tests, build
 npm run test:e2e                             # browser test
 npm run dev                                  # play at http://127.0.0.1:5173
 ```
 
-### Instructions for a new Claude Code session
-
-Start the session in `~/Projects/project-builds/flagship-projects/terrace` and say something like:
-
-> Continue Terrace. Read CLAUDE.md, docs/DEVELOPMENT_LOG.md (latest session), docs/REDESIGN.md
-> and docs/STATUS.md, then start phase R2 (audio) by researching licensed music and presenting a
-> shortlist for my approval.
-
-Points a new session must keep to (also in the project's CLAUDE.md):
+### Working rules
 
 - Simple comments on every meaningful line of new code, and update docs/GUIDE.md for new systems.
 - Never commit `data-local/` or `private-assets/`. Never add real crests, photos or audio without a verified licence.
-- Run `npm run check` and `npm run test:e2e` before calling anything done. Run the harness after any engine change.
-- Ask before pushing, creating releases, or adding dependencies beyond the approved ones.
+- Run `npm run check` (it includes the formatting check CI runs) and `npm run test:e2e` before pushing. Run the harness after any engine change.
+- After editing Markdown on GitHub, pull and run `npm run format` locally, or CI's format check fails.

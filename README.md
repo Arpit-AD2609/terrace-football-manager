@@ -1,4 +1,3 @@
-
 # TERRACE — Football Management Simulator
 
 ![Version](https://img.shields.io/badge/version-0.1.0-emerald)
@@ -24,13 +23,13 @@ The game combines strategic football management, probability-based simulation an
 
 ![Terrace Title Screen](docs/screenshots/01-title.png)
 
-| Club Dashboard | Squad Management |
-| :---: | :---: |
-| ![Dashboard](docs/screenshots/05-home.png) | ![Squad](docs/screenshots/07-squad.png) |
-| **Player Profile** | **Live Match** |
+|                  Club Dashboard                   |                 Squad Management                  |
+| :-----------------------------------------------: | :-----------------------------------------------: |
+|    ![Dashboard](docs/screenshots/05-home.png)     |      ![Squad](docs/screenshots/07-squad.png)      |
+|                **Player Profile**                 |                  **Live Match**                   |
 | ![Player Profile](docs/screenshots/08-player.png) | ![Live Match](docs/screenshots/09-match-live.png) |
 
-*Screenshots feature the built-in fictional football league.*
+_Screenshots feature the built-in fictional football league._
 
 ---
 
@@ -145,20 +144,20 @@ Continue your managerial career without requiring an online account.
 
 ## Technology Stack
 
-| Technology | Purpose |
-| --- | --- |
-| TypeScript 6 | Type-safe application and simulation development |
-| React 19 | Component-based user interface |
-| Vite 8 | Development server and production builds |
-| CSS | Custom design system, responsive layouts and animations |
-| IndexedDB | Persistent local game storage |
-| idb | IndexedDB integration |
-| Zod | Runtime data and save-file validation |
-| Lucide | Interface icons |
-| Vitest | Unit and integration testing |
-| Playwright | End-to-end browser testing |
-| Node.js | Development tools and simulation harness |
-| GitHub Actions | Continuous integration and automated verification |
+| Technology     | Purpose                                                 |
+| -------------- | ------------------------------------------------------- |
+| TypeScript 6   | Type-safe application and simulation development        |
+| React 19       | Component-based user interface                          |
+| Vite 8         | Development server and production builds                |
+| CSS            | Custom design system, responsive layouts and animations |
+| IndexedDB      | Persistent local game storage                           |
+| idb            | IndexedDB integration                                   |
+| Zod            | Runtime data and save-file validation                   |
+| Lucide         | Interface icons                                         |
+| Vitest         | Unit and integration testing                            |
+| Playwright     | End-to-end browser testing                              |
+| Node.js        | Development tools and simulation harness                |
+| GitHub Actions | Continuous integration and automated verification       |
 
 ---
 
@@ -355,15 +354,15 @@ Private assets are excluded from version control and public production builds. G
 
 ## Development Commands
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the development server |
-| `npm run check` | Run linting, formatting, type checks, tests and build |
-| `npm test` | Execute unit tests |
-| `npm run test:e2e` | Execute end-to-end browser tests |
-| `npm run harness` | Run automated season simulations |
-| `npm run pack:real -- --download` | Generate the optional real-world data pack |
-| `npm run assets:manifest` | Generate the private asset manifest |
+| Command                           | Description                                           |
+| --------------------------------- | ----------------------------------------------------- |
+| `npm run dev`                     | Start the development server                          |
+| `npm run check`                   | Run linting, formatting, type checks, tests and build |
+| `npm test`                        | Execute unit tests                                    |
+| `npm run test:e2e`                | Execute end-to-end browser tests                      |
+| `npm run harness`                 | Run automated season simulations                      |
+| `npm run pack:real -- --download` | Generate the optional real-world data pack            |
+| `npm run assets:manifest`         | Generate the private asset manifest                   |
 
 ---
 
@@ -509,15 +508,15 @@ Terrace demonstrates several software engineering and application development co
 
 Additional technical documentation is available within the repository.
 
-| Document | Description |
-| --- | --- |
-| [Architecture](docs/ARCHITECTURE.md) | System design and architectural decisions |
-| [Product Specification](docs/PRODUCT.md) | Gameplay requirements and acceptance criteria |
-| [Technical Guide](docs/GUIDE.md) | Application structure and implementation guide |
-| [Redesign](docs/REDESIGN.md) | Floodlights redesign specification |
-| [Project Status](docs/STATUS.md) | Implementation status and known limitations |
-| [Research](docs/RESEARCH.md) | Reference data and simulation calibration |
-| [Original UI Design](docs/UI.md) | Original interface design specification |
+| Document                                 | Description                                    |
+| ---------------------------------------- | ---------------------------------------------- |
+| [Architecture](docs/ARCHITECTURE.md)     | System design and architectural decisions      |
+| [Product Specification](docs/PRODUCT.md) | Gameplay requirements and acceptance criteria  |
+| [Technical Guide](docs/GUIDE.md)         | Application structure and implementation guide |
+| [Redesign](docs/REDESIGN.md)             | Floodlights redesign specification             |
+| [Project Status](docs/STATUS.md)         | Implementation status and known limitations    |
+| [Research](docs/RESEARCH.md)             | Reference data and simulation calibration      |
+| [Original UI Design](docs/UI.md)         | Original interface design specification        |
 
 ---
 

@@ -1,7 +1,7 @@
 # Terrace: Floodlights, redesign plan
 
-Status: **approved** (2026-12-01), revision 2. Phase R1 in progress. Mockup:
-[Floodlights mockup](https://claude.ai/artifact/Fw7dPmbeJJcH9hRAdrstjT) (private link).
+Status: **approved** (2026-12-01), revision 2, after a visual mockup of the Home and Matchday
+screens was reviewed. Phase R1 is done; R2 (audio) is next.
 
 ## Decisions
 
