@@ -1,245 +1,569 @@
-# Terrace — Football Management Simulator
 
-A local-first football management game for the browser. Take charge of a small club, shape how
-your team plays, develop your players, manage morale and the club's money, and follow every match
-through live commentary. All of it runs on your own computer: no accounts, no servers, no paid
-APIs and no AI. Every result comes from Terrace's own simulation engine.
+# TERRACE — Football Management Simulator
 
-> **Version 0.1.0.** One full, playable season. The game is in the middle of a visual redesign
-> called **Floodlights**: some screens are already rebuilt, others are scheduled (see
-> [Roadmap](#roadmap)).
+![Version](https://img.shields.io/badge/version-0.1.0-emerald)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![Platform](https://img.shields.io/badge/platform-browser-blue)
+![Development](https://img.shields.io/badge/development-active-brightgreen)
 
-![Title screen](docs/screenshots/01-title.png)
+**Build your team. Shape your tactics. Manage your club. Make every match count.**
 
-| Home dashboard                            | Squad                                        |
-| ----------------------------------------- | -------------------------------------------- |
-| ![Home](docs/screenshots/05-home.png)     | ![Squad](docs/screenshots/07-squad.png)      |
-| **Player profile**                        | **Live match**                               |
-| ![Player](docs/screenshots/08-player.png) | ![Match](docs/screenshots/09-match-live.png) |
+Terrace is a local-first, single-player football management simulator built for the browser. Take control of a football club, develop your players, manage finances, design tactical systems and experience an entire football season through a custom match simulation engine.
 
-_Screenshots show the built-in fictional league._
+The game combines strategic football management, probability-based simulation and an evolving sports-inspired interface. All gameplay and save data remain on the player's computer, without requiring accounts, external servers or paid services.
 
-## Contents
+> **Current version:** v0.1.0  
+> **Development status:** Playable — actively under development  
+> **Current milestone:** Floodlights interface redesign
 
-- [What you can do today](#what-you-can-do-today)
-- [Technology](#technology)
-- [Architecture](#architecture)
-- [Run it locally](#run-it-locally)
-- [How to play](#how-to-play)
-- [Current limitations](#current-limitations)
-- [Roadmap](#roadmap)
-- [Learning objectives](#learning-objectives)
-- [Data, assets and licensing](#data-assets-and-licensing)
+---
 
-## What you can do today
+## Screenshots
 
-These features are **implemented and tested**.
+![Terrace Title Screen](docs/screenshots/01-title.png)
 
-**Your career**
+| Club Dashboard | Squad Management |
+| :---: | :---: |
+| ![Dashboard](docs/screenshots/05-home.png) | ![Squad](docs/screenshots/07-squad.png) |
+| **Player Profile** | **Live Match** |
+| ![Player Profile](docs/screenshots/08-player.png) | ![Live Match](docs/screenshots/09-match-live.png) |
 
-- Create a manager through a seven-question questionnaire. Your answers shape ten manager attributes (tactics, set pieces, man-management…).
-- Your potential is rolled once and kept hidden; pundits' hints narrow as your career goes on.
-- Earn experience and spend skill points on attributes and perks.
-- Start at a lower-table club with a board objective. The board's confidence rises and falls with results, and if it drops far enough you're sacked.
+*Screenshots feature the built-in fictional football league.*
 
-**Your team**
+---
 
-- 7 formations, 23 player roles (e.g. box-to-box midfielder, poacher, inverted full-back) and 5 playstyles with adjustable instructions.
-- Every player has 20 outfield or 6 goalkeeping attributes, a hidden personality, morale, condition and familiarity with each role.
-- Weekly training: team focus, intensity, and individual plans to learn a new role or improve attributes.
-- One-to-one conversations whose outcome depends on the player's personality.
-- Morale changes always show their reason.
-- Injuries, suspensions and fitness. Your staff fix the team sheet when a selected player becomes unavailable, and tell you what they changed.
+## Project Overview
 
-**Matches and the season**
+Terrace explores the intersection of football, software engineering, simulation and interactive game design.
 
-- A minute-by-minute simulation with live text commentary. Watch at three speeds, pause, make up to five substitutions, change instructions, or get a quick result.
-- The simulation is calibrated against the real 2025/26 Premier League: about 2.8 goals per game and realistic home, draw and away rates.
-- A full 38-week season with fixtures, a league table using Premier League tie-breakers, statistics leaders and a season review with awards.
+The project focuses on creating a football management experience where tactical decisions, player attributes, morale, fitness, finances and probability influence the outcome of a season.
 
-**The club**
+At its core is an independent TypeScript simulation engine, separated from the React interface. This architecture allows gameplay mechanics to be tested, calibrated and extended without depending on the presentation layer.
 
-- Club finances: income from TV, matchday and commercial deals; wages and running costs; a weekly ledger.
-- Two spending rules (wages at most 70% of revenue, and a limit on losses over three seasons) with warnings, a transfer embargo and points deductions.
-- 22 kinds of random events: dressing-room fights, illness, homesickness, agent talk, sponsorship offers, owner investment and more. Most come with decisions that have consequences.
+### Core Highlights
 
-**Saving and playing**
+- Custom football match simulation engine.
+- Complete 38-matchweek league season.
+- Tactical formations, player roles and team instructions.
+- Player development and training systems.
+- Club finances and board expectations.
+- Live minute-by-minute match commentary.
+- Personality-driven player interactions.
+- Local-first save management.
+- Automated simulation and browser testing.
+- Optional real-world football data integration.
 
-- Autosave after every action, three manual save slots, and export/import of save files (validated on import).
-- Keyboard play throughout: type a page number to jump (`100` home, `200` squad, `300` tactics…), F1–F4 for page actions, F4 to continue.
+---
 
-**Football worlds**
+## Features
 
-- A built-in fictional league: 20 invented clubs with their own kits and grounds.
-- Optionally, the real 2025/26 Premier League squads, built on your own computer from public data (see [below](#optional-real-202526-squads-local-only)).
+### Manager Career
 
-**Interface (Floodlights redesign, phase 1)**
+Create your own managerial identity and develop your abilities throughout the season.
 
-- New look with club-colour theming, animated bars and page transitions, and the retro **vidiprinter** results ticker.
-- Rebuilt screens: Title, Home, Squad, Player profile, League table and Stats.
-- Every other screen already uses the new colours and fonts, and gets its full redesign in the next phases.
-- Generated club crests, player avatars and stadium art. Real crests and photos can be added privately on your own computer (never published).
+- Seven-question manager creation system.
+- Ten manager attributes influenced by initial decisions.
+- Hidden managerial potential.
+- Experience points, skill progression and unlockable perks.
+- Board expectations and performance objectives.
+- Dynamic job security based on club performance.
 
-## Technology
+### Squad Management
 
-| Part            | Choice                                          | Why                                                                                     |
-| --------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Language        | TypeScript 6                                    | Types catch mistakes early across a large codebase                                      |
-| Game engine     | Pure TypeScript (`src/engine`)                  | No UI code inside, so it runs in the browser, in tests and in a Node simulation harness |
-| Interface       | React 19, Vite 8, plain CSS with design tokens  | A fast, small app; our own visual identity without a UI framework                       |
-| Icons and fonts | Lucide icons, Barlow, Bedstead                  | Bundled locally, so the game works offline                                              |
-| Storage         | IndexedDB (via `idb`)                           | Saves stay in your browser; no server needed                                            |
-| Validation      | Zod                                             | Imported saves and data packs are checked before use                                    |
-| Testing         | Vitest, a season simulation harness, Playwright | Unit tests, balance checks over many seasons, and a real-browser test                   |
-| CI              | GitHub Actions                                  | Lint, types, tests, harness smoke run, build and end-to-end test on every push          |
+Manage individual players and develop a squad capable of meeting your tactical objectives.
 
-## Architecture
+- Detailed player attributes.
+- Player personalities and morale.
+- Fitness, injuries and suspensions.
+- Position and role familiarity.
+- Individual player conversations.
+- Automatic team-sheet adjustments for unavailable players.
+- Weekly team training and individual development plans.
 
+### Tactical System
+
+Build tactical approaches around the strengths and weaknesses of your squad.
+
+- 7 formations.
+- 23 player roles.
+- 5 tactical playstyles.
+- Adjustable team instructions.
+- Starting eleven selection.
+- Automatic squad selection.
+- In-match tactical adjustments.
+- Up to five substitutions during a match.
+
+### Match Simulation
+
+Experience matches through an independent probability-based football simulation engine.
+
+- Minute-by-minute match simulation.
+- Live text commentary.
+- Three match playback speeds.
+- Pause and resume functionality.
+- Substitutions and tactical changes.
+- Quick match simulation.
+- League-wide fixture simulation.
+- Match statistics and season performance tracking.
+
+The simulation engine is calibrated against reference statistics from the 2025/26 English Premier League, targeting approximately 2.8 goals per match alongside realistic home, away and draw distributions.
+
+### League and Season
+
+- 20 competing football clubs.
+- Full 38-matchweek league schedule.
+- Dynamic league standings.
+- Premier League-style tie-breaking rules.
+- Player statistics and league leaders.
+- End-of-season reviews and awards.
+
+### Club Management
+
+Manage the financial and operational responsibilities of running a football club.
+
+- Matchday, commercial and television revenue.
+- Player wages and operational expenses.
+- Weekly financial ledger.
+- Financial regulations and spending restrictions.
+- Board confidence and season objectives.
+- 22 categories of dynamic club events.
+- Decisions with consequences for players, finances and club performance.
+
+### Save System
+
+Continue your managerial career without requiring an online account.
+
+- Automatic saving after game actions.
+- Three manual save slots.
+- Save-file export and import.
+- Save-data validation.
+- Persistent browser storage using IndexedDB.
+
+---
+
+## Technology Stack
+
+| Technology | Purpose |
+| --- | --- |
+| TypeScript 6 | Type-safe application and simulation development |
+| React 19 | Component-based user interface |
+| Vite 8 | Development server and production builds |
+| CSS | Custom design system, responsive layouts and animations |
+| IndexedDB | Persistent local game storage |
+| idb | IndexedDB integration |
+| Zod | Runtime data and save-file validation |
+| Lucide | Interface icons |
+| Vitest | Unit and integration testing |
+| Playwright | End-to-end browser testing |
+| Node.js | Development tools and simulation harness |
+| GitHub Actions | Continuous integration and automated verification |
+
+---
+
+## System Architecture
+
+Terrace follows a modular architecture that separates game mechanics, application state, presentation and persistent storage.
+
+```mermaid
+flowchart TD
+    A[React User Interface] --> B[Game Commands]
+    B --> C[TypeScript Game Engine]
+    C --> D[Updated Game State]
+    D --> E[Application Store]
+    E --> A
+    E --> F[IndexedDB Storage]
+    F --> G[Saved Career]
+    H[Football Data Pack] --> C
 ```
- Screens (React) ──click──► Commands (engine/game/commands.ts) ──new state──► Store ──► Screens re-render
-                                                                                │
-                                                                                └──► Autosave (IndexedDB)
+
+### Game Engine
+
+The simulation engine contains the game's core rules, including match simulation, tactics, player development, finances, events and season progression.
+
+It operates independently of the browser interface, allowing game mechanics to be tested and simulated directly.
+
+### Command Layer
+
+User interactions are processed through validated game commands rather than directly modifying application state.
+
+Commands evaluate the requested action and produce an updated game state.
+
+### State Management
+
+The application store manages the current career state, synchronises the interface and coordinates automatic saving.
+
+### Presentation Layer
+
+React components render game information, navigation, player profiles, tactical controls and match commentary.
+
+### Persistence Layer
+
+IndexedDB stores career progress directly in the player's browser, eliminating the need for a remote database.
+
+---
+
+## Project Structure
+
+```text
+terrace-football-manager/
+│
+├── src/
+│   ├── engine/              # Core game mechanics and simulation
+│   │
+│   ├── ui/
+│   │   ├── app/             # Application layout and navigation
+│   │   ├── components/      # Reusable interface components
+│   │   ├── screens/         # Individual game screens
+│   │   ├── styles/          # Design system and styling
+│   │   ├── store/           # Application state and storage
+│   │   └── assets/          # Fonts and asset management
+│   │
+│   └── data/                # Built-in fictional football league
+│
+├── tools/
+│   ├── import-tm/           # Optional real-world data importer
+│   ├── build-pack/          # Fictional league generator
+│   ├── harness/             # Simulation and balance testing
+│   └── assets/              # Asset management utilities
+│
+├── e2e/                     # End-to-end browser tests
+├── docs/                    # Technical and project documentation
+├── .github/                 # Continuous integration workflows
+├── package.json             # Dependencies and development scripts
+└── README.md
 ```
 
-- The **engine** holds all game rules and never touches the browser.
-- Screens never change game data directly. They call a **command**, which checks the input and returns a new game state.
-- The **store** keeps the current state, redraws the screens and saves automatically.
+---
 
-[docs/GUIDE.md](docs/GUIDE.md) walks through this flow step by step.
+## Getting Started
 
-```
-src/
-  engine/         game rules (no UI): match engine, ratings, tactics, training, people,
-                  events, finances, manager, season, saves
-  ui/
-    app/          app shell: sidebar, top bar, vidiprinter, toasts
-    components/   reusable pieces: buttons, cards, tables, crests, avatars, meters
-    screens/      one file per area of the game
-    styles/       design tokens and styles
-    store/        state store and browser storage
-    assets/       fonts and the private-image lookup
-  data/           the built-in fictional league
-tools/
-  import-tm/      builds the optional real-data pack on your computer
-  build-pack/     rebuilds the fictional league
-  harness/        simulates many seasons to check the game's balance
-  assets/         private-image manifest and build safety check
-e2e/              browser tests (Playwright)
-docs/             product, architecture, UI, redesign, guide, status and development log
-```
+### Prerequisites
 
-## Run it locally
+- Node.js 26 or newer
+- npm
+- Git
+- A modern web browser
 
-You need [Node.js](https://nodejs.org/) 26 or newer (see `.nvmrc`).
+### Installation
+
+Clone the repository:
 
 ```bash
-git clone <this repository>
+git clone https://github.com/Arpit-AD2609/terrace-football-manager.git
+```
+
+Navigate into the project directory:
+
+```bash
 cd terrace-football-manager
-npm ci              # install exact dependency versions from the lockfile
-npm run dev         # start the game at http://127.0.0.1:5173
 ```
 
-### Useful commands
-
-| Command                           | What it does                                                    |
-| --------------------------------- | --------------------------------------------------------------- |
-| `npm run dev`                     | Run the game locally with live reloading                        |
-| `npm run check`                   | Lint, format check, type check, unit tests and production build |
-| `npm test`                        | Unit tests only                                                 |
-| `npm run test:e2e`                | Builds the game and plays the first week in a real browser      |
-| `npm run harness`                 | Simulates seasons and checks the balance targets                |
-| `npm run pack:real -- --download` | Builds the optional real-squads pack (see below)                |
-| `npm run assets:manifest`         | Indexes your private crests and photos (see below)              |
-
-### Optional: real 2025/26 squads (local only)
+Install dependencies:
 
 ```bash
-npm run pack:real -- --download   # downloads about 190 MB of public data into data-local/
+npm ci
 ```
 
-This creates `data-local/real-2025-pack.json`. Load it from the title screen with **Load a data pack**, then start a new career with it. The file stays on your computer and is never committed.
+Start the development server:
 
-### Optional: your own crests and photos (local only)
+```bash
+npm run dev
+```
 
-Put image files in `private-assets/crests/`, `private-assets/players/` or `private-assets/stadiums/`, named after the club or player (e.g. `arsenal.png`, `firstname-lastname.jpg`). Then run `npm run assets:manifest` and restart `npm run dev`.
+Open the following address in your browser:
 
-The folder is ignored by Git and is never copied into a build. Without it, the game uses its own generated crests and avatars.
+```text
+http://127.0.0.1:5173
+```
 
-## How to play
+No database configuration, API keys or external services are required to play the built-in fictional league.
 
-1. On the title screen choose **Start a new career**, enter your name, answer the questions and pick a club.
-2. Each week:
-   - **Training** (sidebar, or page `320`): choose a focus and intensity.
-   - Press **Continue** (top right, or F4) to run training. News and decisions may arrive.
-   - **Inbox**: answer any decisions marked as waiting.
-   - **Tactics** (page `300`): check your team. **Auto-pick** chooses a sensible XI.
-   - Press **Continue** and choose **Watch live** or **Quick result**.
-3. Keep the board happy, meet your objective, and reach week 38 for your season review.
+---
 
-Tips: the board meter in the top bar shows how safe your job is. Player pages show why each player's morale changed. Hover the vidiprinter to pause it.
+## How to Play
 
-## Current limitations
+1. Launch the game and select **Start a new career**.
+2. Create your manager and complete the managerial questionnaire.
+3. Select a football club.
+4. Review your squad, finances and board expectations.
+5. Configure your formation, player roles and tactical instructions.
+6. Set your weekly training schedule.
+7. Review club news and respond to important decisions.
+8. Prepare your starting eleven.
+9. Select **Continue** to progress through the week.
+10. Watch matches live or simulate the result.
+11. Manage your club throughout the 38-matchweek season.
 
-- **One season only.** After week 38 you get the season review. Transfers, contracts, more seasons and promotion/relegation are planned.
-- **The transfer budget is displayed, but there is no transfer market yet.**
-- **Redesign in progress.** Inbox, Tactics, Training, Matches, Club, You, New career, the match centre and the season review still use the older layouts (in the new colours).
-- **Reloading the page during a live match** restarts that match from kick-off. Everything else is saved.
-- **Player ratings are game ratings** generated from a few public facts, not real assessments.
-- **Balance:** in the fictional league the strongest team wins the title a little less often than intended (about 20% against a 25% target). The real-squads pack meets all targets.
-- No automated accessibility audit has been run yet. Desktop-first layout; tablets work, phones are not optimised.
+Your decisions influence player development, squad morale, financial stability, match performance and managerial reputation.
 
-## Roadmap
+---
 
-**Floodlights redesign** (approved; plan in [docs/REDESIGN.md](docs/REDESIGN.md)):
+## Football Data
 
-| Phase                | Contents                                                                                                              | Status         |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------- |
-| R1 Foundations       | Design system, app shell, club colours, private assets, Title, Home, Squad, Player and League screens                 | Done           |
-| R2 Audio             | Licensed menu soundtrack with a player (shuffle, repeat, crossfades), interface sounds, audio settings                | Planned (next) |
-| R3 Remaining screens | Inbox, Tactics pitch editor, Training, Matches, Club, You, New career, Season review                                  | Planned        |
-| R4 Matchday          | Pitch tracker with chance map and momentum, crowd and whistle audio, goal moments, half-time team talk, match reports | Planned        |
-| R5 Living world      | News feed, achievements, milestones, trophy cabinet, career history                                                   | Planned        |
-| R6 Polish            | Accessibility audit, performance, final visual pass                                                                   | Planned        |
+### Fictional Football League
 
-**Gameplay milestones after the redesign:**
+Terrace includes a complete fictional football world containing 20 clubs, generated players, stadiums, club identities and team characteristics.
 
-- **M2:** transfers and contracts, multiple seasons, ageing and youth players, a fictional second division with promotion and relegation.
-- **M3:** manager reputation, job offers, moving clubs, career history.
+The fictional league is available immediately after installation.
 
-## Learning objectives
+### Optional Real-World Squads
 
-Terrace is also a learning project. It is built to practise:
+Terrace also supports an optional data pack based on the 2025/26 English Premier League.
 
-- designing a non-trivial TypeScript codebase with a clear split between game rules and interface;
-- simulation and probability: calibrating a match engine against real data, and testing balance over thousands of simulated seasons;
-- a React interface with a hand-made design system, accessibility, animation and keyboard support;
-- local-first data: browser storage, versioned save files and migrations;
-- working with public data responsibly: licensing, privacy, and keeping private files out of a public repository;
-- testing at several levels (unit, simulation, browser) and continuous integration.
+Generate the data pack locally:
 
-[docs/GUIDE.md](docs/GUIDE.md) explains how the pieces fit together.
+```bash
+npm run pack:real -- --download
+```
 
-## Data, assets and licensing
+The importer downloads the required public reference data and creates:
 
-- **Code licence:** none yet, so all rights are reserved. You are welcome to read the code and run it locally; reusing or redistributing it needs the author's permission. A licence may be added later.
-- **Fictional league** (`src/data/fictional-pack.json`): generated by Terrace from invented names and clubs. Any resemblance to real people is coincidental.
-- **Real squads (optional, local only):** built on your machine from [transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets). That repository is CC0, but the underlying data comes from Transfermarkt, whose terms restrict redistribution. So the raw files and the generated pack stay in the ignored `data-local/` folder and are never published.
-- **Player ratings** are generated by Terrace's own model. No ratings from other games are used.
-- **Real-person policy:** sensitive storylines (bereavement, mental health, relationships) appear in full only for fictional players. Real players get neutral wording with the same gameplay effect, and a unit test enforces this.
-- **Crests, photos and logos:** the public game contains no club badges, kits, player photos or league logos. Generated art is used instead; your own images stay in the ignored `private-assets/` folder.
-- **Fonts:**
-  - [Barlow](https://github.com/jpt/barlow) (SIL Open Font License);
-  - [Bedstead](https://bjh21.me.uk/bedstead/) by Ben Harris (public domain).
-- **Icons:** [Lucide](https://lucide.dev/) (ISC licence).
-- **Research sources and calibration data:** [docs/RESEARCH.md](docs/RESEARCH.md).
+```text
+data-local/real-2025-pack.json
+```
 
-## Project documents
+Select **Load a data pack** from the title screen to start a career using the imported squads.
 
-- [docs/PRODUCT.md](docs/PRODUCT.md): requirements and acceptance criteria
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): technical design and decisions
-- [docs/REDESIGN.md](docs/REDESIGN.md): the Floodlights redesign plan
-- [docs/GUIDE.md](docs/GUIDE.md): how the code fits together, with recipes
-- [docs/STATUS.md](docs/STATUS.md): what's done, what's next, known limitations
-- [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md): development history and how to resume
-- [docs/RESEARCH.md](docs/RESEARCH.md): data sources and calibration targets
-- [docs/UI.md](docs/UI.md): the original teletext design (superseded by REDESIGN.md)
+The imported data remains on the user's computer and is excluded from the public repository.
+
+Player attributes are generated by Terrace's own rating model rather than imported from other football management games.
+
+### Custom Club Crests and Player Images
+
+Users can optionally add their own image assets locally.
+
+```text
+private-assets/
+├── crests/
+├── players/
+└── stadiums/
+```
+
+After adding images, generate the local asset manifest:
+
+```bash
+npm run assets:manifest
+```
+
+Restart the development server.
+
+Private assets are excluded from version control and public production builds. Generated crests and avatars remain available as fallback assets.
+
+---
+
+## Development Commands
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run check` | Run linting, formatting, type checks, tests and build |
+| `npm test` | Execute unit tests |
+| `npm run test:e2e` | Execute end-to-end browser tests |
+| `npm run harness` | Run automated season simulations |
+| `npm run pack:real -- --download` | Generate the optional real-world data pack |
+| `npm run assets:manifest` | Generate the private asset manifest |
+
+---
+
+## Testing and Quality Assurance
+
+Terrace uses multiple levels of automated testing to validate both application behaviour and football simulation mechanics.
+
+### Unit Testing
+
+Vitest is used to verify individual game mechanics, calculations, validation rules and state transitions.
+
+### Simulation Testing
+
+A dedicated simulation harness runs automated football seasons to evaluate:
+
+- Average goals per match.
+- Home and away win distributions.
+- Draw frequency.
+- Team strength and league performance.
+- Competition balance.
+- Long-term season outcomes.
+
+### End-to-End Testing
+
+Playwright tests gameplay flows in a real browser, including career creation and progression through the opening matchweek.
+
+### Continuous Integration
+
+GitHub Actions automates development checks, including linting, type validation, unit tests, simulation smoke tests, production builds and browser tests.
+
+[View GitHub Actions](https://github.com/Arpit-AD2609/terrace-football-manager/actions)
+
+---
+
+## Floodlights
+
+**Floodlights** is the ongoing visual and experiential redesign of Terrace.
+
+The redesign introduces a modern football management interface while preserving selected retro-inspired elements, including the live results vidiprinter.
+
+### Design Direction
+
+- Modern sports-inspired visual identity.
+- Club-specific colour themes.
+- Redesigned management dashboards.
+- Smooth page transitions and animations.
+- Custom club crests and player avatars.
+- Improved tactical and statistical visualisations.
+- Immersive matchday presentation.
+- Integrated music and sound systems.
+
+The foundations of the redesign have been implemented. Additional screens, audio systems and matchday improvements remain under development.
+
+---
+
+## Development Roadmap
+
+### Version 0.1.0 — Core Gameplay
+
+- [x] Football simulation engine
+- [x] Manager creation and progression
+- [x] Squad management
+- [x] Tactical formations and player roles
+- [x] Training and player development
+- [x] Full league season
+- [x] Live match commentary
+- [x] Club finances
+- [x] Board confidence system
+- [x] Local save management
+- [x] Automated testing infrastructure
+
+### Floodlights — Interface and Immersion
+
+- [x] Design system and application layout
+- [x] Club-specific colour themes
+- [x] Redesigned dashboard
+- [x] Redesigned squad and player screens
+- [x] Redesigned league standings
+- [x] Generated club crests and avatars
+- [ ] Background music and soundtrack player
+- [ ] Interface sound effects
+- [ ] Audio settings
+- [ ] Interactive tactical pitch
+- [ ] Redesigned remaining management screens
+- [ ] Enhanced matchday interface
+- [ ] Stadium ambience and crowd reactions
+- [ ] Match momentum and chance visualisation
+- [ ] Half-time team talks
+- [ ] Dynamic football news
+- [ ] Achievements and trophy cabinet
+- [ ] Accessibility and performance improvements
+
+### Future Gameplay Expansion
+
+- [ ] Transfer market
+- [ ] Player contracts
+- [ ] Multiple playable seasons
+- [ ] Youth academy and player development
+- [ ] Player ageing and retirement
+- [ ] Additional football divisions
+- [ ] Promotion and relegation
+- [ ] Manager reputation
+- [ ] Job offers and club changes
+- [ ] Extended managerial career history
+
+---
+
+## Current Limitations
+
+Terrace is currently an early-stage playable football management simulator.
+
+- Careers are limited to one complete season.
+- The transfer market and contract negotiations are not yet implemented.
+- Some management screens retain their earlier layouts.
+- Reloading during a live match restarts that match from kick-off.
+- Player ratings are generated game attributes rather than official assessments.
+- Simulation balance continues to be refined.
+- The interface is primarily designed for desktop browsers.
+- A comprehensive accessibility audit is planned.
+
+---
+
+## Engineering Highlights
+
+Terrace demonstrates several software engineering and application development concepts:
+
+- Modular TypeScript architecture.
+- Separation of business logic and presentation.
+- Probability-based event simulation.
+- Command-driven state management.
+- Component-based frontend development.
+- Custom design systems.
+- Browser-based data persistence.
+- Runtime schema validation.
+- Save-file compatibility and migrations.
+- Automated testing and continuous integration.
+- Data import and processing pipelines.
+- Local-first application design.
+
+---
+
+## Documentation
+
+Additional technical documentation is available within the repository.
+
+| Document | Description |
+| --- | --- |
+| [Architecture](docs/ARCHITECTURE.md) | System design and architectural decisions |
+| [Product Specification](docs/PRODUCT.md) | Gameplay requirements and acceptance criteria |
+| [Technical Guide](docs/GUIDE.md) | Application structure and implementation guide |
+| [Redesign](docs/REDESIGN.md) | Floodlights redesign specification |
+| [Project Status](docs/STATUS.md) | Implementation status and known limitations |
+| [Research](docs/RESEARCH.md) | Reference data and simulation calibration |
+| [Original UI Design](docs/UI.md) | Original interface design specification |
+
+---
+
+## Data, Assets and Licensing
+
+### Football Data
+
+The built-in fictional league is generated specifically for Terrace.
+
+Optional real-world football data is sourced through:
+
+- [Transfermarkt Datasets](https://github.com/dcaribou/transfermarkt-datasets)
+
+Third-party football data is subject to the applicable source terms. Raw datasets and generated real-world data packs are excluded from the public repository.
+
+### Visual Assets
+
+The public version uses generated club crests, player avatars and stadium artwork.
+
+Official club logos, player photographs and other third-party branding are not distributed as part of the public game.
+
+Terrace is an independent project and is not affiliated with the Premier League, its clubs or any football governing organisation.
+
+### Fonts and Icons
+
+- [Barlow](https://github.com/jpt/barlow) — SIL Open Font License.
+- [Bedstead](https://bjh21.me.uk/bedstead/) — Public domain.
+- [Lucide](https://lucide.dev/) — ISC License.
+
+### Source Code
+
+Copyright © 2026 Arpit Devashetti.
+
+All rights reserved. The source code is available for inspection and local use. Redistribution or reuse requires permission from the copyright holder.
+
+---
+
+## Author
+
+**Arpit Devashetti**
+
+[GitHub](https://github.com/Arpit-AD2609) · [LinkedIn](https://www.linkedin.com/in/arpit-devashetti-a22597339/)
+
+---
+
+<p align="center">
+  <strong>TERRACE</strong><br>
+  Every decision matters. Every match tells a story.
+</p>
