@@ -38,3 +38,5 @@ CLAUDE.md
 terrace-*.json
 *-pack.json
 !src/data/fictional-pack.json
+.vercel
+.env*
